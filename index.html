@@ -105,25 +105,26 @@ let P,map=0,mode,pick=[0,3],turn=0,cpu=0,F,fx=[],end,t=0,shake=0,keys={},hit={},
 let net=null,host=0,peer=null,match=0,rin={},last={},cnt={KeyW:0,KeyF:0,KeyG:0,KeyH:0,KeyR:0,KeyT:0};
 const show=id=>{for(const s of['home','online','lobby','game'])$('#'+s).hidden=s!=id;$('#back').hidden=id=='home';$('#pad').className=id=='game'?'on':''},note=s=>$('#note').textContent=s||'';
 // [team, human player] : 0 = bot
-const LAY=[[[0,1],[1,0]],[[0,1],[1,2]],[[0,1],[1,0],[0,0],[1,0]],[[0,1],[0,2],[1,0],[1,0]],[[0,1],[1,2],[0,0],[1,0]]];
-const LN=['','1v1','คุณ+บอท vs บอท 2','2 คนทีมเดียวกัน vs บอท','2 คนคนละทีม (คู่หูบอท)'];
+const LAY=[[[0,1],[1,0]],[[0,1],[1,2]],[[0,1],[1,0],[0,0],[1,0]],[[0,1],[0,2],[1,0],[1,0]],[[0,1],[1,2],[0,0],[1,0]],[[0,1],[0,2],[1,3],[1,4]]];
+const LN=['','1v1','คุณ+บอท vs บอท 2','2 คนทีมเดียวกัน vs บอท','2 คนคนละทีม (คู่หูบอท)','2v2 สี่คน (ว่าง=บอท)'];
+let roster=[1,0,0,0],rins=[{},{},{},{}];
 let lay=0,lv=1,life=3,kills=0,best=0;try{best=+localStorage.getItem('db-best')||0}catch(e){}
-const slot=i=>{const hu=LAY[lay][i][1];return net?(hu?(hu==(host?1:2)?'คุณ':'เพื่อน'):'บอท (สุ่มตัว)'):hu?(hu==1?'ผู้เล่น 1':'ผู้เล่น 2'):mode=='surv'?'บอท (สุ่มต่อเนื่อง)':'บอท'};
-function card(i){const d=D[pick[i]],hide=net&&(!LAY[lay][i][1]||(!peer&&slot(i)=='เพื่อน'));
-if(hide)return`<p>${slot(i)}</p>`;const big=LAY[lay].length==2;
+const slot=i=>{const hu=LAY[lay][i][1];if(net)return!hu?'บอท':hu-1==net.slot?'คุณ':roster[hu-1]?'ผู้เล่น '+hu:'ว่าง (บอทจะเล่นแทน)';return hu?'ผู้เล่น '+hu:mode=='surv'?'บอท (สุ่มต่อเนื่อง)':'บอท'};
+function card(i){const d=D[pick[i]],hu=LAY[lay][i][1];if(net&&!(hu&&roster[hu-1]))return`<p>${slot(i)}</p>`;const big=LAY[lay].length==2;
 return`<div>${slot(i)}</div><img src="${img[pick[i]]}" alt="" ${big?'':'style="height:56px"'}><h2>${d[0]}</h2>`+(big?[['ความเร็ว',d[2]/3],['น้ำหนัก',d[3]/1.5],['พลัง',d[4]/1.25]].map(([n,v])=>`<div class="stat"><span>${n}</span><i style="width:${v*100|0}%"></i></div>`).join('')+`<p>${SK[pick[i]].join('<br>')}</p>`:'')}
 function opt(label,list,cur,set){const p=$('#opts'),d=document.createElement('div');d.append(label+' ');list.forEach(([v,n])=>{const b=document.createElement('button');b.textContent=n;b.className=v==cur?'a':'';b.disabled=!!net&&!host;b.onclick=()=>{set(v);lobby()};d.append(b)});p.append(d)}
 function lobby(){show('lobby');const l=LAY[lay];if(turn>=l.length)turn=0;
 [0,1].forEach(s=>$('#p'+s).innerHTML=l.map((v,i)=>v[0]==s?card(i):'').join(''));
-$('#msg').textContent=net?`รหัสห้อง ${net.code}: ${peer?'เพื่อนเข้าห้องแล้ว':'รอเพื่อน…'}`:'กำลังเลือกตัวของ '+slot(turn);
-const mine=net?(host?0:1):turn;[...$('#chars').children].forEach((b,i)=>b.className=pick[mine]==i?(l[mine]&&l[mine][0]?'b':'a'):'');
+const count=roster.filter(Boolean).length;
+$('#msg').textContent=net?`รหัสห้อง ${net.code} มีผู้เล่น ${count}/4 คน`:'กำลังเลือกตัวของ '+slot(turn);
+const mine=net?net.slot:turn;[...$('#chars').children].forEach((b,i)=>b.className=pick[mine]==i?(l[mine]&&l[mine][0]?'b':'a'):'');
 $('#opts').innerHTML='';
-if(net||mode=='team')opt('รูปแบบ',(net?[1,3,4]:[2,3,4]).map(v=>[v,LN[v]]),lay,v=>{lay=v;turn=0;send({md:v})});
-if(l.some(v=>!v[1]))opt('ระดับบอท',[[0,'ง่าย'],[1,'ปกติ'],[2,'ยาก']],lv,v=>lv=v);
+if(net||mode=='team')opt('รูปแบบ',(net?[1,5,4]:[2,3,4]).map(v=>[v,LN[v]]),lay,v=>{lay=v;turn=0;send({md:v})});
+if(net||l.some(v=>!v[1]))opt('ระดับบอท',[[0,'ง่าย'],[1,'ปกติ'],[2,'ยาก']],lv,v=>lv=v);
 if(mode=='surv')opt('ชีวิตของคุณ (สถิติ '+best+')',[1,3,5,10].map(v=>[v,v]),life,v=>life=v);
 [...$('#maps').children].forEach((b,i)=>{b.className=map==i?'a':'';b.disabled=!!net&&!host});
-$('#go').hidden=!!net&&!host;$('#go').disabled=!!net&&!peer;if(net&&!host)note('รอเจ้าของห้องกดเริ่ม')}
-D.forEach((d,i)=>{const b=document.createElement('button');b.innerHTML=`<img src="${img[i]}" alt=""><br>${d[0]}`;b.onclick=()=>{if(net){pick[host?0:1]=i;send({c:i})}else{pick[turn]=i;turn=(turn+1)%LAY[lay].length}lobby()};$('#chars').append(b)});
+$('#go').hidden=!!net&&!host;$('#go').disabled=!!net&&(count<2||count>l.filter(v=>v[1]).length);if(net&&!host)note('รอเจ้าของห้องกดเริ่ม')}
+D.forEach((d,i)=>{const b=document.createElement('button');b.innerHTML=`<img src="${img[i]}" alt=""><br>${d[0]}`;b.onclick=()=>{if(net){pick[net.slot]=i;host?send({cs:pick}):sock.emit('input',{c:i})}else{pick[turn]=i;turn=(turn+1)%LAY[lay].length}lobby()};$('#chars').append(b)});
 MAPS.forEach((m,i)=>{const b=document.createElement('button');b.textContent=m.n;b.style.background=`linear-gradient(${m.sky})`;b.onclick=()=>{map=i;send({m:i});lobby()};$('#maps').append(b)});
 D.forEach((d,i)=>{const m=new Image;m.src=img[i];m.alt=d[0];$('#parade').append(m)});
 const send=o=>net&&sock&&sock.emit('state',o);
@@ -134,34 +135,34 @@ if(!window.io)return note('โหลด Socket.IO ไม่สำเร็จ �
 const s=sock=io(SERVER_URL);let remote={};
 s.on('connect_error',()=>note('ยังต่อเซิร์ฟเวอร์ไม่ได้ กำลังลองใหม่… (ตรวจ SERVER_URL)'));
 s.once('connect',()=>s.emit(h?'create':'join',code,res=>{if(sock!==s)return;if(!res.ok)return quit(res.error);
-net={code:res.code};host=h;peer=null;match=0;send({c:pick[h?0:1],m:map,g:0,s:null,k:null});note();lobby()}));
-s.on('peer',()=>{peer=true;send({c:pick[host?0:1],m:map});if(!F)lobby()});
-s.on('state',d=>{if(!net)return;peer=true;Object.assign(remote,d);onData(remote)});
-s.on('left',()=>quit('อีกฝ่ายออกจากห้องแล้ว'));
+net={code:res.code,slot:res.slot};host=h;match=0;pick=[0,3,6,9];rins=[{},{},{},{}];last=[{},{},{},{}];note();
+if(h){roster=[1,0,0,0];send({cs:pick,md:lay,m:map,g:0,s:null})}else s.emit('input',{c:pick[res.slot]});lobby()}));
+s.on('roster',r=>{roster=r;if(host&&F)F.forEach(f=>{if(f.h>1&&!r[f.h-1])f.h=0});if(net&&!F)lobby()});
+s.on('input',d=>{if(net&&host)onInput(d)});
+s.on('state',d=>{if(!net)return;Object.assign(remote,d);onData(remote)});
+s.on('left',()=>quit('เจ้าของห้องออกจากห้องแล้ว'));
 s.on('disconnect',why=>{if(why!='io client disconnect')quit('หลุดจากเซิร์ฟเวอร์')})}
-function onData(d){if(!host&&[1,3,4].includes(d.md))lay=d.md;const n=v=>Number.isInteger(v)&&v>=0,ci=host?1:0;
-if(n(d.c)&&d.c<10)pick[ci]=d.c;
-if(host){const k=d.k;if(Array.isArray(k)){const [l,r,dn,u,a,h,s,q,z]=k,e=(v,key)=>{const y=v>(last[key]??v);last[key]=v;return y};
-rin.l=l;rin.r=r;rin.d=dn;rin.u=rin.u||e(u,'u');rin.a=rin.a||e(a,'a');rin.h=rin.h||e(h,'h');rin.s=rin.s||e(s,'s');rin.q=rin.q||e(q,'q');rin.e=rin.e||e(z,'z')}
-if(!F)lobby();return}
-if(n(d.m)&&d.m<3)map=d.m;
-if(d.g>0&&Array.isArray(d.s)){if(d.g!==match){match=d.g;start(d.cs)}
+const okc=c=>Number.isInteger(c)&&c>=0&&c<10;
+function onInput({slot:n,c,k}){if(okc(c)){pick[n]=c;send({cs:pick});if(!F)lobby()}
+if(Array.isArray(k)){const[l,r,dn,...v]=k,i=rins[n];i.l=l;i.r=r;i.d=dn;['u','a','h','s','q','e'].forEach((key,j)=>{if(v[j]>(last[n][key]??v[j]))i[key]=1;last[n][key]=v[j]})}}
+function onData(d){if([1,4,5].includes(d.md))lay=d.md;if(d.m>=0&&d.m<3)map=d.m;
+if(d.g>0&&Array.isArray(d.s)){if(d.g!==match){match=d.g;roster=d.ro;start(d.gc)}
 d.s.forEach((v,i)=>{const f=F[i];if(!f)return;[f.tx,f.ty,f.vx,f.vy,f.dir,f.dmg,f.lives,f.atk,f.heavy,f.stun,f.inv,f.sp,f.mv,f.guard,f.rage,f.fast,f.cd1,f.cd2,f.say,f.mi,f.out]=v});end=F[d.e]||null;
-if(d.h>seen){shake=8;spark2(F[d.v?1:0])}seen=d.h;pj=(Array.isArray(d.p)?d.p:[]).map(([x,y,r,c])=>({x,y,r,c,wait:0}))}
-else{if(F){F=null;match=0}lobby()}}
+if(d.h>seen){shake=8;spark2(F[0])}seen=d.h;pj=(Array.isArray(d.p)?d.p:[]).map(([x,y,r,c])=>({x,y,r,c,wait:0}))}
+else{if(F){F=null;match=0}if(Array.isArray(d.cs))d.cs.forEach((c,i)=>{if(i!=net.slot&&okc(c))pick[i]=c});lobby()}}
 function spark2(f){for(let n=0;n<12;n++)fx.push({x:f.tx??f.x,y:(f.ty??f.y)-20,vx:Math.random()*6-3,vy:Math.random()*6-3,t:20})}
 function quit(msg){if(sock){const s=sock;sock=null;s.disconnect()}net=null;F=null;peer=null;last={};show('home');note(msg)}
 $('#back').onclick=()=>quit();
 $('#make').onclick=()=>enter(null,1);
 $('#join').onclick=()=>{const c=$('#code').value.trim();/^\d{4}$/.test(c)?enter(c,0):note('ใส่รหัสเป็นตัวเลข 4 ตัว')};
 const rc=()=>Math.random()*10|0;
-function mk(i,cs){const[team,hu]=LAY[lay][i];if(pick[i]===undefined)pick[i]=rc();
-const c=cs&&D[cs[i]]?cs[i]:net&&!hu?rc():pick[i],x=[170,310,130,350][i];
+function mk(i,cs){let[team,hu]=LAY[lay][i];if(net&&hu&&!roster[hu-1])hu=0;if(pick[i]===undefined)pick[i]=rc();
+const c=cs&&D[cs[i]]?cs[i]:net&&!hu?rc():pick[i]??rc(),x=[170,310,130,350][i];
 return{c,p:i,team,h:hu,x,y:120,vx:0,vy:0,dir:team?-1:1,dmg:0,lives:mode=='surv'?(team?1:life):3,j:0,cd:0,stun:0,atk:0,inv:90,dash:0,drop:0}}
 function start(cs){P=MAPS[map].p.map((a,i)=>[...a,i?6:80]);F=LAY[lay].map((v,i)=>mk(i,cs));fx=[];pj=[];end=null;hit={};rin={};hits=seen=kills=0;stage();show('game');note();build()}
 function ko(f){if(mode=='surv'&&f.team){kills++;Object.assign(f,{c:rc(),lives:1,x:240,y:30,vx:0,vy:0,dmg:0,stun:0,sp:0,inv:120,bleed:0,rage:0,fast:0,guard:0});F[0].dmg=Math.max(0,F[0].dmg-30);mkm(f);return}
 f.out=1;f.x=-999;f.sp=0;if(F.every(g=>g.team!=f.team||g.out)){end=F.find(g=>g.team!=f.team);if(mode=='surv'&&kills>best){best=kills;try{localStorage.setItem('db-best',best)}catch(e){}}}}
-$('#go').onclick=$('#again').onclick=()=>{if(net&&!peer)return;start();if(net)send({g:++match,m:map,md:lay,cs:F.map(f=>f.c)})};
+$('#go').onclick=$('#again').onclick=()=>{if(net&&!host)return;start();if(net)send({g:++match,m:map,md:lay,ro:roster,gc:F.map(f=>f.c)})};
 function down(k){if(!keys[k]){hit[k]=1;if(k in cnt)cnt[k]++}keys[k]=1}
 onkeydown=e=>{if(F){down(e.code);if(/Arrow|Space/.test(e.code))e.preventDefault()}};onkeyup=e=>keys[e.code]=0;onblur=()=>keys={};
 document.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();b.releasePointerCapture(e.pointerId);down(b.dataset.k)};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>keys[b.dataset.k]=0;b.oncontextmenu=e=>e.preventDefault()});
@@ -193,7 +194,7 @@ const DO=[
 [f=>{for(let i=0;i<9;i++)shot(f,{vx:f.dir*(3+Math.random()*2),vy:Math.random()*1.6-.8,c:4,r:7,dmg:2,kb:1.2,wait:i*3,life:22})},(f,o)=>shot(f,{x:o.x,y:-50,vy:6,r:24,c:4,dmg:20,kb:5,wait:40,life:90})]];
 const foes=f=>F.filter(g=>g.team!=f.team&&!g.out),gap=(f,g)=>Math.hypot(f.x-g.x,f.y-g.y);
 function input(f,o){
-if(net&&f.h==2)return rin;
+if(net&&f.h>1)return rins[f.h-1];
 if(f.h){const m=M[f.h-1];return{l:keys[m[0]],r:keys[m[1]],u:hit[m[2]],d:keys[m[3]],a:hit[m[4]],h:hit[m[5]],s:hit[m[6]],q:hit[m[7]],e:hit[m[8]]}}
 const k=[.3,1,2.6][lv],off=f.x<P[0][0]+5||f.x>P[0][0]+P[0][2]-5,tx=off?240:o.x,dx=tx-f.x,nr=!off&&near(f,o,48,35),r=Math.random();
 if(nr)f.dir=Math.sign(dx)||1;
@@ -266,9 +267,9 @@ m.mark.position.set(r.position.x,H(f.y)+d[1]/10+2,0);m.mark.rotation.set(.6,t/20
 function text(s,a,b,c,z){x.font=`bold ${z}px monospace`;x.textAlign='center';x.fillStyle='#000';x.fillText(s,a+1,b+1);x.fillStyle=c;x.fillText(s,a,b)}
 function update(){t++;
 if(net&&!host){F.forEach(f=>{f.x+=((f.tx??f.x)-f.x)*.5;f.y+=((f.ty??f.y)-f.y)*.5})}
-else{if(!end){F.forEach(f=>{if(!end)step(f)});if(!end)shots()}rin.u=rin.a=rin.h=rin.s=rin.q=rin.e=0;
+else{if(!end){F.forEach(f=>{if(!end)step(f)});if(!end)shots()}rins.forEach(i=>i.u=i.a=i.h=i.s=i.q=i.e=0);
 if(net&&t%2==0)send({s:F.map(f=>[f.x,f.y,f.vx,f.vy,f.dir,f.dmg,f.lives,f.atk,f.heavy?1:0,f.stun,f.inv,f.sp||0,f.mv||0,f.guard||0,f.rage||0,f.fast||0,f.cd1||0,f.cd2||0,f.say||0,f.mi||0,f.out||0].map(v=>typeof v=='string'?v:Math.round(v*10)/10)),p:pj.filter(p=>!p.wait).slice(0,30).map(p=>[p.x|0,p.y|0,p.r,p.c]),e:end?end.p:-1,h:hits,v:F.v||0})}
-if(net&&!host&&t%2==0)send({k:[keys.KeyA?1:0,keys.KeyD?1:0,keys.KeyS?1:0,cnt.KeyW,cnt.KeyF,cnt.KeyG,cnt.KeyH,cnt.KeyR,cnt.KeyT]});
+if(net&&!host&&t%2==0)sock.emit('input',{k:[keys.KeyA?1:0,keys.KeyD?1:0,keys.KeyS?1:0,cnt.KeyW,cnt.KeyF,cnt.KeyG,cnt.KeyH,cnt.KeyR,cnt.KeyT]});
 hit={};fx=fx.filter(p=>(p.x+=p.vx,p.y+=p.vy,--p.t>0));if(shake)shake--}
 function render(){F.forEach(draw);
 F.forEach((f,i)=>{const r=fighters[i].root;bub[i].position.set(W(f.x),f.guard>0?H(f.y)+3:-99,0);
@@ -284,7 +285,7 @@ spark.forEach((m,i)=>{const s=fx[i];s?(m.material=orb[s.c||0],m.position.set(W(s
 R.render(scn,cam);x.clearRect(0,0,480,270);
 const four=F.length>2;
 F.forEach((f,i)=>{const a=(four?[55,425,165,315]:[100,380])[i],c=f.team?'#3eb8ff':'#ffd23e';
-text(D[f.c][0]+(f.h?'':' (บอท)'),a,16,c,four?9:12);text(f.out?'ออก':f.dmg+'%',a,38,f.dmg>100?'#ff4b3a':f.dmg>50?'#ffb428':'#fff',four?18:24);text('♥'.repeat(f.lives),a,52,'#ff6a7a',f.lives>5?8:12);
+text(D[f.c][0]+(f.h?(net&&f.h==net.slot+1?' (คุณ)':''):' (บอท)'),a,16,c,four?9:12);text(f.out?'ออก':f.dmg+'%',a,38,f.dmg>100?'#ff4b3a':f.dmg>50?'#ffb428':'#fff',four?18:24);text('♥'.repeat(f.lives),a,52,'#ff6a7a',f.lives>5?8:12);
 if(f.h)[f.cd1,f.cd2].forEach((v,n)=>text(SK[f.c][n]+(v>0?' '+Math.ceil(v/60):' ✓'),a,66+n*11,v>0?'#aaa':'#8f8',four?8:10));
 if(f.say>0&&!f.out)text(SK[f.c][f.mi]+'!',W(f.x)>0?350:130,105+i*16,c,14)});
 if(mode=='surv')text('ล้มแล้ว '+kills+' ตัว',240,20,'#fff',14);

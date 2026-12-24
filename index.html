@@ -50,7 +50,7 @@ body.ingame{overflow:hidden;overscroll-behavior:none;padding:0}
 body.ingame #view{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,calc(100dvh*16/9))}
 body.ingame #back,body.ingame .snd{position:fixed;bottom:4px;z-index:6;font-size:11px;padding:4px 8px;margin:0;opacity:.7;left:calc(50% - 40px)}
 body.ingame .snd{left:auto;right:calc(50% + 46px)}body.ingame .snd+.snd{right:auto;left:calc(50% + 46px)}
-body.ingame #again{position:fixed;top:62%;left:50%;transform:translateX(-50%);z-index:6}}
+body.ingame #again{position:fixed;top:62%;left:50%;transform:translateX(-50%);z-index:6}body.ingame #repick{position:fixed;top:76%;left:50%;transform:translateX(-50%);z-index:6}}
 </style>
 </head><body>
 <div id="home"><h1>DinoBrawl</h1><p>ศึกไดโนเสาร์เมื่อ 65 ล้านปีก่อน ผลักคู่ต่อสู้ให้ตกขอบ</p><div id="parade"></div>
@@ -58,7 +58,7 @@ body.ingame #again{position:fixed;top:62%;left:50%;transform:translateX(-50%);z-
 <details><summary>วิธีเล่น</summary>ผู้เล่น 1: A D เดิน, W กระโดด, S ลง, F ต่อย, G หนัก, H พุ่ง, R T ท่าพิเศษ<br>ผู้เล่น 2: ลูกศร, K, L, ; และ O P<br>มือถือ: ใช้ปุ่มบนจอ ถือแนวนอน</details></div>
 <div id="online" class="col" hidden><h1>ออนไลน์</h1><button id="make">สร้างห้อง</button><input id="code" inputmode="numeric" maxlength="4" placeholder="รหัส 4 ตัว" aria-label="รหัสห้อง"><button id="join">เข้าห้อง</button></div>
 <div id="lobby" hidden><h3 id="msg"></h3><div id="versus"><div class="card" id="p0"></div><b>VS</b><div class="card" id="p1"></div></div><div class="grid" id="chars"></div><p id="opts"></p><p id="maps"></p><button id="go">เริ่มต่อสู้</button></div>
-<div id="game" hidden><div id="view"><canvas id="gl"></canvas><canvas id="hud" width="480" height="270"></canvas></div><button id="again" hidden>สู้อีกรอบ</button></div>
+<div id="game" hidden><div id="view"><canvas id="gl"></canvas><canvas id="hud" width="480" height="270"></canvas></div><button id="again" hidden>สู้อีกรอบ</button><button id="repick" hidden>เลือกไดโนเสาร์</button></div>
 <p id="note"></p><button id="back" hidden>ออกไปเมนูหลัก</button>
 <div id="pad"><div id="joy" aria-label="จอยสติ๊ก"><i id="base"><b id="knob"></b></i></div>
 <button data-k="KeyF" style="--s:92px;--r:18px;--b:30px;--c:#c4382c">ต่อย</button>
@@ -69,7 +69,7 @@ body.ingame #again{position:fixed;top:62%;left:50%;transform:translateX(-50%);z-
 <button data-k="KeyT" style="--s:62px;--r:108px;--b:176px;--c:#6a3a9a">ท่า 2</button></div>
 <script>
 // ใส่ลิงก์เซิร์ฟเวอร์ Render ของคุณตรงนี้
-const SERVER_URL = 'https://dinobrawl-server.onrender.com';
+const SERVER_URL = 'https://YOUR-SERVER.onrender.com';
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
@@ -135,6 +135,9 @@ const NEW=[
 ['Microraptor',48,3.1,.65,.8,5,3,0x28304a,0x3a68b0,0x8890b8,'ร่อนเฉือนขึ้น','ฝนขนมีด'],
 ['Yutyrannus',76,2,1.25,1.2,2,0,0xe0e4ec,0x8a96a8,0xffffff,'ลมหายใจน้ำแข็ง','พายุหิมะ']];
 NEW.forEach(a=>D.push(a.slice(0,6)));
+D.forEach(d=>d[5]=Math.min(d[5],3));
+const BAL={Pterodactyl:[.8,.9],Compsognathus:[.75,.85],Microraptor:[.75,.85],Quetzalcoatlus:[.9,.95],Giganotosaurus:[1.3,1.2]};
+D.forEach(d=>{const v=BAL[d[0]];if(v){d[3]=v[0];d[4]=v[1]}});
 const model0=model;
 model=function(n){if(n<10)return model0(n);const a=NEW[n-10],t=a[6],old=PAL[t];PAL[t]=a.slice(7,10);const m=model0(t);PAL[t]=old;
 const[c,d]=a.slice(7),R=m.root,N=m.neck,h=N.children[N.children.length-1],iv=0xf2e6c4;
@@ -251,6 +254,7 @@ function start(cs){P=MAPS[map].p.map((a,i)=>[...a,i?6:80]);F=LAY[lay].map((v,i)=
 function ko(f){if(mode=='surv'&&f.team){kills++;Object.assign(f,{c:rc(),lives:1,x:240,y:30,vx:0,vy:0,dmg:0,stun:0,sp:0,inv:120,bleed:0,rage:0,fast:0,guard:0,conf:0,slow:0,armor:0,float:0,regen:0,aura:0,roll:0});F[0].dmg=Math.max(0,F[0].dmg-30);mkm(f);return}
 f.out=1;f.x=-999;f.sp=0;if(F.every(g=>g.team!=f.team||g.out)){end=F.find(g=>g.team!=f.team);if(mode=='surv'&&kills>best){best=kills;try{localStorage.setItem('db-best',best)}catch(e){}}}}
 $('#go').onclick=$('#again').onclick=()=>{fullscreen();if(net&&!host)return;start();if(net)send({g:++match,m:map,md:lay,ro:roster,gc:F.map(f=>f.c)})};
+$('#repick').onclick=()=>{if(!net||!host)return;F=null;end=null;keys={};note();send({g:0,s:null,cs:pick,md:lay,m:map});lobby()};
 function down(k){if(!keys[k]){hit[k]=1;if(k in cnt)cnt[k]++}keys[k]=1}
 onkeydown=e=>{if(F){down(e.code);if(/Arrow|Space/.test(e.code))e.preventDefault()}};onkeyup=e=>keys[e.code]=0;onblur=()=>keys={};
 // ===== จอยสติ๊กและปุ่มมือถือ =====
@@ -303,7 +307,7 @@ DO.push(
 [f=>many(6,i=>shot(f,{vx:f.dir*3,vy:i-3,c:1,r:5,home:.35,dmg:3,kb:.8,life:100,wait:i*5})),(f,o)=>{ring(f.x,f.y-20,9);f.x=o.x-o.dir*40;f.y=o.y-5;f.vy=0;f.dir=fl(f,o);ring(f.x,f.y-20,9)}],
 [(f,o)=>many(6,i=>shot(f,{x:o.x,y:o.y+30,vy:-7,c:2,r:12,dmg:13,kb:4,wait:30+i*3,life:14})),(f,o)=>{if(front(f,o,80,55)&&hurt(o,f,14,3,f.dir))o.vy=9}],
 [f=>shot(f,{vx:f.dir*3.5,vy:-5,g:.3,c:9,r:9,bounce:1,dmg:12,kb:3.8,life:150}),(f,o)=>{o.cd1=Math.max(o.cd1||0,420);o.cd2=Math.max(o.cd2||0,420);o.cd=90;f.cd1=0;ring(o.x,o.y-30,10)}],
-[f=>{f.float=300;f.vy=-8;f.j=0},(f,o)=>{if(front(f,o,85,60)){o.x=f.x;o.y=f.y-70;hurt(o,f,10,2,f.dir*.2);o.vy=-11}}],
+[f=>{f.float=240;f.vy=-6;f.j=0},(f,o)=>{if(front(f,o,85,60)){o.x=f.x;o.y=f.y-40;if(hurt(o,f,10,2,f.dir*.2))o.vy=-6.5}}],
 [f=>{f.aura=240},f=>many(5,i=>shot(f,{vx:f.dir*15,c:10,r:6,dmg:3,kb:2,wait:20+i,life:30}))],
 [(f,o)=>{if(front(f,o,75,50)&&hurt(o,f,5,.5,f.dir*.1)){o.roll=60;o.stun=60}},f=>shot(f,{x:f.x+f.dir*55,y:f.y-10,c:8,r:14,dmg:15,kb:4,life:600,stay:1,arm:40})],
 [(f,o)=>{ring(f.x+f.dir*40,f.y-30,7);if(front(f,o,80,55))hurt(o,f,6+o.dmg*.12,3+o.dmg*.025,f.dir)},f=>many(7,i=>shot(f,{x:f.x+f.dir*(30+i*36),y:f.y-8,vy:-2,c:4,r:14,dmg:11,kb:3.5,wait:10+i*7,life:16}))],
@@ -323,6 +327,9 @@ const k=[.3,1,2.6][lv],off=f.x<P[0][0]+5||f.x>P[0][0]+P[0][2]-5,tx=off?240:o.x,d
 if(nr)f.dir=Math.sign(dx)||1;
 const lazy=!lv&&!off&&t%90<35;
 return{l:!lazy&&dx<-30,r:!lazy&&dx>30,u:(off&&f.vy>1&&r<.2*k)||(o.y<f.y-30&&r<.04*k),a:nr&&r<.07*k,h:nr&&r<.025*k,s:off&&f.y>185&&r<.08*k,q:lv>0&&!off&&near(f,o,110,50)&&r<.012*k,e:lv>0&&!off&&r>1-.004*k}}
+// ฐานหลักเป็นของแข็ง ทะลุจากด้านล่างหรือด้านข้างไม่ได้
+function solid(f,px,py,h){const[a,b,w]=P[0],bot=b+60;if(f.x<=a||f.x>=a+w||f.y<=b||f.y-h>=bot)return;
+if(py-h>=bot-.01){f.y=bot+h;f.vy=Math.max(f.vy,0)}else if(px<=a||px>=a+w){f.x=px<=a?a:a+w;f.vx=0}else{f.y=b;f.vy=0;f.j=0}}
 function step(f){if(f.out)return;const es=foes(f).sort((a,b)=>gap(f,a)-gap(f,b)),o=es[0];if(!o)return;const d=D[f.c],i={...input(f,o)};if(f.h&&!i.l&&!i.r&&(i.a||i.h||i.q||i.e)&&gap(f,o)<170)f.dir=Math.sign(o.x-f.x)||f.dir;
 if(f.conf>0){const q=i.l;i.l=i.r;i.r=q}
 for(const k of['conf','slow','armor','float','regen','aura','roll'])if(f[k]>0)f[k]--;
@@ -348,9 +355,10 @@ else if(i.s){f.dash=12;f.vx=f.dir*6;f.vy=-3;f.cd=50}}}
 else f.vx*=.975;
 if(f.atk){f.atk--;if(f.atk==(f.heavy?9:7))es.forEach(o=>{const ox=(o.x-f.x)*f.dir;
 if(ox>-12&&ox<d[1]*(f.heavy?.8:.65)&&Math.abs(o.y-f.y)<d[1]*.55)hurt(o,f,(f.heavy?15:6)*d[4],(f.heavy?4:1.8)*d[4],f.dir)})}
-if(!f.dash||f.stun)f.vy=Math.min(f.vy+(f.float>0?.1:.3),f.sp&&f.mv=='dive'?9:7);else f.vy+=.15;
-const py=f.y;f.x+=f.vx;f.y+=f.vy;
+if(!f.dash||f.stun)f.vy=Math.min(f.vy+(f.float>0&&f.vy>0?.1:.3),f.sp&&f.mv=='dive'?9:7);else f.vy+=.15;
+const px=f.x,py=f.y;f.x+=f.vx;f.y+=f.vy;
 P.forEach(([a,b,w],n)=>{if(f.vy>=0&&py<=b&&f.y>=b&&f.x>a&&f.x<a+w&&!(n&&f.drop)){f.y=b;f.vy=0;f.j=0}});
+solid(f,px,py,d[1]*.6);
 if(f.x<-90||f.x>570||f.y>350||f.y<-140){shake=15;f.lives--;if(!f.lives){ko(f);return}Object.assign(f,{x:240,y:50,vx:0,vy:0,dmg:0,stun:0,atk:0,j:0,inv:120,sp:0,bleed:0,rage:0,fast:0,guard:0,conf:0,slow:0,armor:0,float:0,regen:0,aura:0,roll:0})}}
 function shots(){pj=pj.filter(p=>{if(p.wait){p.wait--;return true}p.vy+=p.g;if(p.back)p.vx-=p.back;if(p.grow)p.r+=p.grow;if(p.arm)p.arm--;
 if(p.home){const q=foes(F[p.own])[0];if(q){p.vx=(p.vx+Math.sign(q.x-p.x)*p.home)*.96;p.vy=(p.vy+Math.sign(q.y-25-p.y)*p.home)*.96}}
@@ -426,7 +434,7 @@ if(f.say>0&&!f.out)text(SK[f.c][f.mi]+'!',W(f.x)>0?350:130,105+i*16,c,14)});
 if(mode=='surv')text('ล้มแล้ว '+kills+' ตัว',240,20,'#fff',14);
 if(net)text('ห้อง '+net.code,240,262,'#fff',10);
 if(end){x.fillStyle='#000a';x.fillRect(0,95,480,70);text(mode=='surv'?'จบเกม! ล้มได้ '+kills+' ตัว':four?(end.team?'ทีมฟ้า':'ทีมเหลือง')+' ชนะ!':D[end.c][0]+' ชนะ!',240,138,'#ffd23e',24)}
-$('#again').hidden=!end||(!!net&&!host)}
+$('#again').hidden=!end||(!!net&&!host);$('#repick').hidden=!end||!net||!host}
 let prev=performance.now(),acc=0;
 function loop(n){if(F){acc+=Math.min(n-prev,100);while(acc>=16.66){update();acc-=16.66}render()}prev=n;requestAnimationFrame(loop)}
 requestAnimationFrame(loop);

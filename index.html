@@ -48,7 +48,7 @@ details{margin:18px auto;max-width:440px;line-height:1.8}
 <div id="pad"><div><button data-k="KeyA">◀</button><button data-k="KeyD">▶</button><button data-k="KeyW">โดด</button><button data-k="KeyS">▼</button></div><div><button data-k="KeyF">ต่อย</button><button data-k="KeyG">หนัก</button><button data-k="KeyH">พุ่ง</button><button data-k="KeyW">โดด</button><button data-k="KeyR">พิเศษ 1</button><button data-k="KeyT">พิเศษ 2</button></div></div>
 <script>
 // ใส่ลิงก์เซิร์ฟเวอร์ Render ของคุณตรงนี้
-const SERVER_URL = 'https://dinobrawl-server.onrender.com';
+const SERVER_URL = 'https://YOUR-SERVER.onrender.com';
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
@@ -295,4 +295,60 @@ $('#again').hidden=!end||(!!net&&!host)}
 let prev=performance.now(),acc=0;
 function loop(n){if(F){acc+=Math.min(n-prev,100);while(acc>=16.66){update();acc-=16.66}render()}prev=n;requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
-</script></body></html>
+</script><script>
+// ===== เสียงและเพลง (สังเคราะห์ด้วย Web Audio ไม่ต้องใช้ไฟล์เสียง) =====
+(()=>{
+let ac,sfxG,musG,nbuf,next=0,beat=0,song='',prev=[],ended=false,lastKills=0;
+const on={mus:1,sfx:1};try{on.mus=+(localStorage.getItem('db-mus')??1);on.sfx=+(localStorage.getItem('db-sfx')??1)}catch(e){}
+function init(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A;
+sfxG=ac.createGain();musG=ac.createGain();sfxG.connect(ac.destination);musG.connect(ac.destination);vol();
+nbuf=ac.createBuffer(1,ac.sampleRate/2,ac.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+if(ac.state!='running')ac.resume()}
+function vol(){if(ac){sfxG.gain.value=on.sfx*.5;musG.gain.value=on.mus*.22}}
+function env(src,out,at,dur,v){const g=ac.createGain();g.gain.setValueAtTime(v,at);g.gain.exponentialRampToValueAtTime(.001,at+dur);src.connect(g);g.connect(out);src.start(at);src.stop(at+dur)}
+function tone(f,dur,type='square',v=.3,to=f,at=ac.currentTime,out=sfxG){const o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f,at);o.frequency.exponentialRampToValueAtTime(to,at+dur);env(o,out,at,dur,v)}
+function noise(dur,v,cut,at=ac.currentTime,out=sfxG){const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=nbuf;f.type='lowpass';f.frequency.value=cut;s.connect(f);env({connect:g=>f.connect(g),start:t=>s.start(t),stop:t=>s.stop(t)},out,at,dur,v)}
+const SFX={
+jump:()=>tone(220,.15,'square',.2,620),
+atk:()=>noise(.09,.35,3500),
+heavy:()=>{noise(.2,.5,1500);tone(180,.2,'sawtooth',.25,60)},
+hit:()=>{noise(.12,.7,900);tone(150,.14,'square',.4,45)},
+special:()=>[0,4,7,12].forEach((n,i)=>tone(330*2**(n/12),.14,'square',.22,undefined,ac.currentTime+i*.05)),
+ko:()=>{noise(.5,.8,600);tone(500,.6,'sawtooth',.35,40)},
+win:()=>[0,4,7,12,7,12].forEach((n,i)=>tone(392*2**(n/12),.22,'square',.3,undefined,ac.currentTime+i*.13)),
+click:()=>tone(660,.06,'square',.2,880)};
+// [ความเร็ว(วินาทีต่อจังหวะ), เบส, ทำนอง] ตัวเลข = ครึ่งเสียง, null = เว้น
+const _=null,SONGS={
+menu:[.24,[0,_,7,_,0,_,7,_,-4,_,3,_,-2,_,5,_],[12,_,15,19,_,17,15,_,8,_,12,15,_,17,14,_]],
+0:[.14,[0,0,12,0,0,0,10,0,-4,-4,8,-4,-2,-2,10,-2],[12,_,12,15,_,12,18,17,_,15,_,12,10,_,14,_]],
+1:[.17,[5,_,12,5,_,12,5,_,3,_,10,3,_,10,7,_],[17,21,24,_,21,_,19,17,15,19,22,_,19,_,21,_]],
+2:[.155,[-3,_,-3,-3,_,-3,4,_,-7,_,-7,-7,_,-7,-5,_],[9,_,_,16,_,14,12,_,5,_,_,12,_,11,7,_]]};
+function music(){const name=F?String(map):'menu';if(name!==song){song=name;beat=0;next=ac.currentTime+.05}
+if(next<ac.currentTime)next=ac.currentTime+.05;
+const[len,bass,lead]=SONGS[name];
+while(next<ac.currentTime+.15){const i=beat%16,b=bass[i],l=lead[i];
+if(b!==_)tone(82.4*2**(b/12),len*.9,'triangle',.9,undefined,next,musG);
+if(l!==_&&beat%64>=8)tone(164.8*2**(l/12),len*1.4,'square',.28,undefined,next,musG);
+if(F){if(i%4==0)tone(120,.1,'sine',.9,40,next,musG);else if(i%2==0)noise(.04,.25,7000,next,musG)}
+next+=len;beat++}}
+// ฟังเหตุการณ์จากสถานะเกม ใช้ได้ทั้งเจ้าของห้องและผู้เข้าร่วม
+function watch(){if(!F){prev=[];ended=false;lastKills=0;return}
+F.forEach((f,i)=>{const p=prev[i];if(p){
+if(f.vy<-4.5&&p.vy>=-4.5&&!f.stun)SFX.jump();
+if(f.atk>p.atk+3)(f.heavy?SFX.heavy:SFX.atk)();
+if(f.dmg>p.dmg)SFX.hit();
+if(f.say>p.say+5)SFX.special();
+if(f.lives<p.lives||(f.out&&!p.out))SFX.ko()}
+prev[i]={vy:f.vy,atk:f.atk,dmg:f.dmg,say:f.say||0,lives:f.lives,out:f.out}});
+if(kills>lastKills)SFX.ko();lastKills=kills;
+if(end&&!ended)SFX.win();ended=!!end}
+setInterval(()=>{if(!ac||ac.state!='running'||document.hidden)return;watch();if(on.mus)music()},25);
+['pointerdown','keydown','touchend'].forEach(e=>addEventListener(e,init,true));
+addEventListener('click',e=>{init();if(ac&&e.target.closest('button'))SFX.click()},true);
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
+const back=document.getElementById('back');
+[['mus','เพลง'],['sfx','เสียง']].forEach(([k,label])=>{const b=document.createElement('button'),show=()=>b.textContent=label+': '+(on[k]?'เปิด':'ปิด');
+b.onclick=()=>{on[k]^=1;try{localStorage.setItem('db-'+k,on[k])}catch(e){}vol();show();b.blur()};show();back.parentNode.insertBefore(b,back.nextSibling)});
+})();
+</script>
+</body></html>

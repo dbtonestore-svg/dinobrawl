@@ -70,12 +70,12 @@ body.ingame #again{position:fixed;top:62%;left:50%;transform:translateX(-50%);z-
 <button data-k="KeyT" style="--s:62px;--r:108px;--b:176px;--c:#6a3a9a">ท่า 2</button></div>
 <script>
 // ใส่ลิงก์เซิร์ฟเวอร์ Render ของคุณตรงนี้
-const SERVER_URL = 'https://dinobrawl-server.onrender.com';
+const SERVER_URL = 'https://YOUR-SERVER.onrender.com';
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
 <script>
-const V=id=>new THREE.MeshPhongMaterial({color:id,shininess:18,specular:0x222222}),mats={},G=new THREE.BoxGeometry(1,1,1);
+const V=id=>new THREE.MeshLambertMaterial({color:id}),mats={},G=new THREE.BoxGeometry(1,1,1);
 function B(p,c,w,h,d,x,y,z=0,rz=0){const m=new THREE.Mesh(G,mats[c]||(mats[c]=V(c)));m.scale.set(w,h,d);m.position.set(x,y,z);m.rotation.z=rz;p.add(m);return m}
 function grp(p,x,y,z=0){const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g}
 // main,dark,belly
@@ -213,9 +213,19 @@ const d=col[1],R=m.root,N=m.neck,h=N.children.filter(c=>c.type=='Group').pop()||
 ()=>{B(R,d,1.2,1.8,.25,-.2,4.6,0,-.5);B(h,col[2],2,.25,.5,3,0)},
 ()=>{h.scale.setScalar(1.55);many(4,i=>B(h,iv,.25,.6,1.3,1+i*.45,-.4))},
 ()=>two(z=>many(7,i=>B(R,d,.6,.5,.6,-2+i*.65,4.4,z*.7)))][n-30]();return m};
-const RG=new THREE.BoxGeometry(1,1,1,6,6,6);{const P0=RG.attributes.position,N0=RG.attributes.normal,v=new THREE.Vector3(),c=new THREE.Vector3(),r=.32;
-for(let i=0;i<P0.count;i++){v.fromBufferAttribute(P0,i);c.copy(v).clampScalar(r-.5,.5-r);v.sub(c).normalize();N0.setXYZ(i,v.x,v.y,v.z);v.multiplyScalar(r).add(c);P0.setXYZ(i,v.x,v.y,v.z)}}
-const model3=model;model=n=>{const m=model3(n);m.root.traverse(o=>{if(o.isMesh){o.geometry=RG;o.castShadow=o.receiveShadow=true}});return m};
+const model3=model;model=n=>{const m=model3(n);m.root.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});return m};
+// สัดส่วนเฉพาะตัว [หัว,คอ,ขา,หาง]
+const SHAPE={'T-Rex':[1.45,.9,1.15,1.1],Triceratops:[1.35,.9,.75,.8],Stegosaurus:[.65,.8,.8,1.35],Velociraptor:[.9,1.15,1.35,1.3],Spinosaurus:[1.1,1.2,.8,1.25],Ankylosaurus:[.85,.7,.55,1.25],Brachiosaurus:[.7,1.25,1.2,1.1],Therizinosaurus:[.75,1.5,1.15,.7],Pachycephalosaurus:[1.3,.8,1.15,.9],Compsognathus:[1.35,1.1,1.25,1.3],Giganotosaurus:[1.3,1,1.1,1.25],Argentinosaurus:[.6,1.35,1.15,1.3],Diplodocus:[.6,1.25,.85,1.7],Gallimimus:[.7,1.5,1.5,1],Deinocheirus:[.85,1.3,1.25,.7],Sarcosuchus:[1.3,.7,.55,1.3],Deinosuchus:[1.4,.7,.55,1.3],Troodon:[1.35,1,1.25,1]};
+const model4=model;model=n=>{const m=model4(n),d=D[n],w=d[3],[hd,nk,lg,tl]=SHAPE[d[0]]||(w>=1.3?[1,.8,.7,1]:w<=.85?[1.3,1.1,1.25,1.2]:[1,1,1,1]),N=m.neck,h=N.children.filter(c=>c.type=='Group').pop();
+N.children.forEach(c=>{c.position.x*=nk;c.position.y*=nk});if(h)h.scale.multiplyScalar(hd);m.tail.scale.x*=tl;m.legs.forEach(l=>l.scale.y=lg);
+const body=new THREE.Group();[...m.root.children].forEach(c=>body.add(c));m.root.add(body);
+const leg=m.legs.find(l=>l.visible);if(leg){const y=leg.position.y;body.position.y=-(y*(1-lg))}
+m.body=body;return m};
+// คุมขนาดหัวทุกตัวให้พอดีกับลำตัว [ยาว,สูง,กว้าง]
+const model5=model;model=n=>{const m=model5(n),h=m.neck.children.filter(c=>c.type=='Group').pop(),name=D[n][0];if(!h)return m;
+const[L,H,W]=/ceratops|Styraco|Torosaurus/.test(name)?[3.8,3.4,3.4]:/Ptero|Quetzal|Dimorpho|suchus|Baryonyx|Ichthyo|Parasauro/.test(name)?[4.6,2.6,2.2]:[3.6,2.7,2.3];
+m.root.updateMatrixWorld(true);const z=new THREE.Box3().setFromObject(h).getSize(new THREE.Vector3());
+let k=Math.min(1,L/z.x,H/z.y,W/z.z);if(z.x<2.1)k=2.1/z.x;h.scale.multiplyScalar(k);return m};
 const $=q=>document.querySelector(q),img=[],C=$('#hud'),x=C.getContext('2d');x.scale(2,2);
 const R=new THREE.WebGLRenderer({canvas:$('#gl'),alpha:true,antialias:true,preserveDrawingBuffer:true});
 function lights(s){s.add(new THREE.HemisphereLight(0xfff0dd,0x553344,.85));const l=new THREE.DirectionalLight(0xffd2a0,.7);l.position.set(3,8,10);s.add(l);return l}
@@ -361,6 +371,41 @@ if([1,2,6,11,14,16].includes(k))m.p=m.p.map(([a,b,w],n)=>n?[a-10,b,w+20]:[60,b,3
 if([0,3,5,7,9,12,15,17,19].includes(k))m.mv=1});}
 }
 // แท่นลอยเลื่อนซ้ายขวาช้าๆ และพาคนที่ยืนอยู่ไปด้วย
+// ===== 20 ด่านดึกดำบรรพ์: บก น้ำ ฟ้า =====
+{const Y=-15,
+fern=(g,x,z,h,c=0x3f9a3a)=>{B(g,0x6a4428,1.4,h,1.4,x,Y+h/2,z);for(const s of[-1,1]){B(g,c,7,1,2,x+s*3,Y+h,z,-s*.35);B(g,c,5,.8,2,x+s*2,Y+h+1.5,z,s*.4)}},
+cone=(g,x,z,h,c,tip)=>{for(let k=0;k<6;k++)B(g,k==5?tip:c,(6-k)*h/4+3,h/6,6,x,Y+h/12+k*h/6,z)},
+rock=(g,x,y,z,w,h,c)=>B(g,c,w,h,6,x,y,z),
+isle=(g,x,y,z,w,c,top)=>{B(g,top,w,1.6,7,x,y,z);for(let k=1;k<4;k++)B(g,c,w*(1-k*.27),2.4,5,x,y-k*2.2,z)},
+flyer=(g,x,y,z,c)=>{B(g,c,4,1.4,1.4,x,y,z);B(g,c,1.6,1,1,x+2.6,y+.8,z);for(const s of[-1,1])B(g,c,6,.5,1.5,x+s*3.5,y+1.4,z,s*.35)},
+neck=(g,x,z,c)=>{rock(g,x,Y+1,z,14,5,c);for(let k=0;k<7;k++)B(g,c,2.6,3,2.6,x+6+k,Y+4+k*2.4,z);B(g,c,5,2.6,3,x+14,Y+20,z)},
+wave=(g,c)=>many7(36,(i,r)=>B(g,c,6+r*5,.5,1.5,i*37%160-80,Y-.2,10-i*11%60)),
+row=(n,f)=>many7(n,(i,r)=>f(i*150/n-72,i,r)),
+A=[[90,190,300],[110,140,80],[290,140,80]],Bp=[[100,190,280],[75,140,90],[315,140,90],[200,95,80]],Cp=[[120,190,240],[60,150,70],[350,150,70],[205,110,70]],Dp=[[90,190,300],[190,135,100]],
+add=(n,sky,fog,floor,top,rock_,part,up,p,x,mv)=>MAPS.push({n,sky,fog,floor,top,rock:rock_,part,up,bush:top,cloud:fog,p,x,mv});
+// บก
+add('ป่าเฟิร์นยักษ์','#2a6a5a,#80c890 55%,#e0f0a0 85%',0x70a878,0x2a5a30,0x58b040,0x6a4a30,0xd0ff90,1,A,g=>row(18,(x,i,r)=>fern(g,x,-25-r*30,14+r*20)));
+add('บ่อน้ำมันดิน','#4a3050,#b07050 55%,#f0b860 85%',0x9a6a58,0x141014,0xa89048,0x5a4030,0xffc060,1,Bp,g=>{row(20,(x,i,r)=>B(g,0x2a2028,3+r*4,1+r*2,3,x,Y+.5,-15-r*25));row(8,(x,i,r)=>{B(g,0xf0e4c8,1,10+r*8,1,x,Y+4,-35,r-.5);B(g,0xf0e4c8,4,1,1,x,Y+9,-35)})});
+add('หุบผาแดง','#5a80c0,#f0b080 60%,#ffe0a0 85%',0xd89870,0xb06838,0xc88848,0xa04830,0xffd0a0,0,Dp,g=>row(11,(x,i,r)=>{const h=18+r*22;rock(g,x,Y+h/2,-45-i%2*10,11,h,0xa04830);rock(g,x,Y+h*.7,-41-i%2*10,11.5,2,0xe09050)}));
+add('ทุ่งหญ้าซอโรพอด','#60a8e8,#c0e8f8 60%,#f8f0b0 85%',0xb0d8c0,0x78a838,0x98c848,0x8a6a40,0xffffff,0,A,g=>{for(const x of[-50,-5,45])neck(g,x,-45,0x688060);row(10,(x,i,r)=>fern(g,x,-62,8+r*8))});
+add('ลานรังไข่','#d07060,#f8b880 55%,#fff0c0 85%',0xe0a880,0x8a6a40,0xc8a858,0x8a5a38,0xfff0c0,1,Bp,g=>row(9,(x,i,r)=>{const z=-24-r*24;B(g,0x6a4a28,11,2,7,x,Y+1,z);for(const k of[-3,0,3]){B(g,0xf8ecd0,2.4,3.4,2.4,x+k,Y+3.5,z);B(g,0x70a0a0,.8,.8,.3,x+k,Y+4,z+1.3)}}));
+add('เชิงภูเขาไฟคู่','#1a0c20,#6a2030 55%,#f07030 85%',0x702828,0xe04818,0x6a7a38,0x3a2428,0xff8020,1,Cp,g=>{for(const x of[-42,38]){cone(g,x,-60,40,0x2c1a20,0xff6020);many7(6,i=>B(g,i%2?0x504048:0x3a3038,5+i*2,4,3,x+i*2,Y+44+i*4,-62))}row(14,(x,i,r)=>rock(g,x,Y+r*2,-25,3+r*4,2+r*5,0x2c1a20))});
+add('ป่าสนยุคจูราสสิก','#304870,#90a8b0 55%,#f0d8b0 85%',0x8098a0,0x34503a,0x4a8040,0x5a3c28,0xf0f8ff,1,Dp,g=>row(16,(x,i,r)=>{const z=-28-r*30,h=18+r*16;B(g,0x4a3020,1.6,h,1.6,x,Y+h/2,z);for(let k=0;k<4;k++)B(g,0x245038,10-k*2,2.6,5,x,Y+h*.5+k*h*.18,z)}));
+// น้ำ
+add('ทะเลสาบคอยาว','#4090d0,#a0d8e8 55%,#e8f8d0 85%',0x90c8d0,0x2878a0,0x68b048,0x6a6048,0xc0f0ff,1,A,g=>{wave(g,0xa0e0f0);neck(g,-40,-30,0x3a6878);neck(g,25,-50,0x2a5060)},1);
+add('แนวปะการังโบราณ','#60d0e0,#2088b0 50%,#084068 90%',0x1870a0,0xd8c890,0xf08878,0x407080,0xd0ffff,1,Bp,g=>{row(20,(x,i,r)=>{const c=[0xff7080,0xffb040,0xc070e0,0x40d0a0][i%4],z=-20-r*30;B(g,c,2,7+r*8,2,x,Y+4,z);for(const s of[-1,1])B(g,c,1.4,5,1.4,x+s*2.4,Y+6+r*4,z,-s*.6)})});
+add('น้ำตกดึกดำบรรพ์','#3a78b0,#a0d0d8 55%,#e0f0c0 85%',0x88b8b8,0x207890,0x50a040,0x586860,0xe0ffff,0,Cp,g=>{row(10,(x,i,r)=>rock(g,x,Y+18,-55-i%2*3,15,36+r*8,0x485850));for(const x of[-30,26]){B(g,0x90d8f0,10,42,1,x,Y+21,-48);B(g,0xffffff,2,40,1,x-2,Y+21,-47);B(g,0xffffff,16,3,5,x,Y+1,-45)}wave(g,0xc0f0ff)});
+add('ป่าชายเลนซาร์โค','#506848,#98b078 55%,#e0d890 85%',0x88a070,0x3a5838,0x789038,0x5a4830,0xd8f080,1,Dp,g=>{row(12,(x,i,r)=>{const z=-24-r*25;for(const s of[-1,1])B(g,0x4a3420,.9,9,.9,x+s*2.4,Y+4,z,s*.45);B(g,0x4a3420,1.4,9,1.4,x,Y+12,z);B(g,0x3a7030,11,4,5,x,Y+18,z)});wave(g,0x6a8850)},1);
+add('ทะเลพายุโมซา','#141c30,#384860 55%,#8090a0 90%',0x405068,0x183a58,0x607858,0x343c48,0xa0c8ff,0,A,g=>{wave(g,0xc0d8e8);row(9,(x,i,r)=>{rock(g,x,Y+3+r*4,-40-r*15,5,8+r*10,0x202830);B(g,0x283040,18,4,4,x,30+r*5,-60)});B(g,0x102838,3,9,4,-20,Y+4,-24,-.4);B(g,0x102838,3,7,4,34,Y+3,-30,.5)},1);
+add('ชายหาดแอมโมไนต์','#50a8e8,#f8d0a0 60%,#fff0c8 85%',0xc0d0c8,0x2890b0,0xe8d088,0xa88058,0xffffff,0,Bp,g=>{wave(g,0xe0ffff);row(7,(x,i,r)=>{const z=-30-r*15;for(let k=0;k<10;k++){const a=k*.8,q=7-k*.6;B(g,k%2?0xe0a070:0x9a5840,3.4-k*.25,3.4-k*.25,3,x+Math.cos(a)*q,Y+7+Math.sin(a)*q,z,a)}})});
+add('ถ้ำน้ำใต้ดิน','#04101c,#0c3048 55%,#146070 90%',0x0c3850,0x0c5870,0x508880,0x1c3848,0x60ffe0,1,Cp,g=>{row(18,(x,i,r)=>{const h=8+r*14;rock(g,x,34-h/2,-40,5,h,0x142c3c);rock(g,x+4,Y+h/3,-46,5,h*.7,0x142c3c);B(g,0x60ffe0,.8,.8,.8,x,Y+2+r*30,-25)});wave(g,0x30c0c0)});
+// ฟ้า
+add('ฝูงเทอโรซอร์','#3878d8,#90c8f8 55%,#ffe8c0 90%',0xb0d0f0,0xd0e8ff,0x78b848,0x987058,0xffffff,0,Cp,g=>{row(9,(x,i,r)=>flyer(g,x,4+r*24,-25-r*25,[0xc86040,0x705080,0xd0a050][i%3]));row(7,(x,i,r)=>isle(g,x,Y+r*6,-55,16,0x806050,0x68a840))},1);
+add('เกาะลอยจูราสสิก','#5060c0,#e090b0 55%,#ffd090 85%',0xd0a0b8,0x8a80c0,0x60b850,0x7a5848,0xfff0c0,1,Bp,g=>row(8,(x,i,r)=>{const y=-4+r*24,z=-35-r*20;isle(g,x,y,z,10+r*9,0x6a4a40,0x60b850);B(g,0x6a4428,1,5,1,x,y+3,z);B(g,0x2f8a3a,6,3,4,x,y+6,z);B(g,0x90d8f0,1,9,.5,x+3,y-5,z+4)}),1);
+add('รังบนยอดผา','#f07848,#f8b870 50%,#80a0d0 90%',0xd09880,0xe8d0c0,0xb09050,0x8a5040,0xffe0b0,0,Dp,g=>{row(8,(x,i,r)=>{const h=16+r*20;rock(g,x,Y+h/2,-45,7,h,0x7a4438);B(g,0x5a3820,10,2,7,x,Y+h+1,-45);for(const k of[-2,2])B(g,0xf8ecd0,2,3,2,x+k,Y+h+3,-44)});flyer(g,-20,22,-30,0x603040);flyer(g,30,28,-40,0x603040)});
+add('เหนือทะเลเมฆ','#1850b0,#60a0f0 55%,#f0f8ff 85%',0xc8dcf8,0xf0f4ff,0xc0d070,0xa8a0a0,0xffffff,1,A,g=>{many7(44,(i,r)=>B(g,i%2?0xffffff:0xdce8ff,9+r*11,3+r*3,6,i*47%170-85,Y+r*4,8-i*13%64));row(5,(x,i,r)=>{cone(g,x,-70,26+r*10,0x687898,0xffffff)});flyer(g,0,24,-35,0x506080)},1);
+add('ฝนดาวตกล้านปี','#080418,#301848 50%,#d05830 90%',0x482038,0x301828,0x708048,0x443048,0xffa040,0,Bp,g=>{row(10,(x,i,r)=>{const y=6+r*30,z=-40-r*20;B(g,0x5a3020,3,3,3,x,y,z,.78);for(let k=1;k<6;k++)B(g,k<3?0xffe04a:0xff6020,3-k*.4,3-k*.4,1,x+k*2,y+k*2,z,.78)});row(14,(x,i,r)=>rock(g,x,Y+r*4,-50,9,8+r*10,0x241428))});
+add('แสงเหนือยุคน้ำแข็ง','#040c24,#104858 50%,#60c8a0 90%',0x205868,0xc0e0f0,0xe8f8ff,0x5888b0,0xffffff,1,Cp,g=>{row(24,(x,i,r)=>B(g,[0x40f0a0,0x40c0f0,0xb070f0][i%3],2,12+r*14,.5,x,24+Math.sin(i*.6)*6,-65,.15));row(8,(x,i,r)=>cone(g,x,-55,14+r*14,0x6898c0,0xffffff))},1)}
 function slide(){const m=MAPS[map];if(!m.mv)return;F.v=(F.v||0)+1;P.forEach((p,n)=>{if(!n)return;const nx=m.p[n][0]+Math.sin(F.v*.008)*35*(n%2?-1:1),dx=nx-p[0];
 if(!net||host)F.forEach(f=>{if(f.y==p[1]&&f.vy==0&&f.x>p[0]&&f.x<p[0]+p[2])f.x+=dx});p[0]=nx})}
 MAPS.forEach((m,i)=>{const b=document.createElement('button');b.textContent=m.n;b.style.background=`linear-gradient(${m.sky})`;b.onclick=()=>{map=i;send({m:i});lobby()};$('#maps').append(b)});
@@ -386,7 +431,7 @@ function onInput({slot:n,c,k}){if(okc(c)){pick[n]=c;send({cs:pick});if(!F)lobby(
 if(Array.isArray(k)){const[l,r,dn,...v]=k,i=rins[n];i.l=l;i.r=r;i.d=dn;['u','a','h','s','q','e'].forEach((key,j)=>{if(v[j]>(last[n][key]??v[j]))i[key]=1;last[n][key]=v[j]})}}
 function onData(d){if([1,4,5].includes(d.md))lay=d.md;if(d.m>=0&&d.m<MAPS.length)map=d.m;
 if(d.g>0&&Array.isArray(d.s)){if(d.g!==match){match=d.g;roster=d.ro;start(d.gc)}
-d.s.forEach((v,i)=>{const f=F[i];if(!f)return;[f.tx,f.ty,f.vx,f.vy,f.dir,f.dmg,f.lives,f.atk,f.heavy,f.stun,f.inv,f.sp,f.mv,f.guard,f.rage,f.fast,f.cd1,f.cd2,f.say,f.mi,f.out,f.hang]=v});end=F[d.e]||null;
+d.s.forEach((v,i)=>{const f=F[i];if(!f)return;[f.tx,f.ty,f.vx,f.vy,f.dir,f.dmg,f.lives,f.atk,f.heavy,f.stun,f.inv,f.sp,f.mv,f.guard,f.rage,f.fast,f.cd1,f.cd2,f.say,f.mi,f.out,f.hang,f.wu]=v});end=F[d.e]||null;
 if(d.v>=0)F.v=d.v;
 if(d.h>seen){shake=8;spark2(F[0])}seen=d.h;pj=(Array.isArray(d.p)?d.p:[]).map(([x,y,r,c])=>({x,y,r,c,wait:0}))}
 else{if(F){F=null;match=0}if(Array.isArray(d.cs))d.cs.forEach((c,i)=>{if(i!=net.slot&&okc(c))pick[i]=c});lobby()}}
@@ -515,6 +560,7 @@ if(f.roll>0&&f.roll%12==0){f.dmg+=4;shake=4;ring(f.x,f.y-20,7,8,3)}
 for(const k of['cd','stun','inv','dash','drop','guard','rage','fast','cd1','cd2','say'])if(f[k]>0)f[k]--;
 if(mode=='train'&&nocd&&f.h)f.cd1=f.cd2=0;
 if(f.bleed>0&&--f.bleed%40==0){f.dmg+=3;fx.push({x:f.x,y:f.y-20,vx:0,vy:2,t:20,c:7})}
+if(f.wu>0){if(f.stun)f.wu=0;else{for(const k in i)i[k]=0;f.vx*=.8;if(f.wu%7==0)ring(f.x,f.y-30,7,8,3);if(!--f.wu){f.cd=20;([0,5,9,11,14,16].includes(f.c*2+f.mi)?es:[o]).forEach(e=>DO[f.c][f.mi](f,e))}}}
 const back=f.dir>0?i.l:i.r;
 if(f.stun)f.hang=0;
 if(f.hang>0){const[a,b,w]=P[f.ln];f.hang--;f.x=f.ls<0?a-6:a+w+6;f.y=b+d[1]*.6;f.vx=f.vy=0;f.dir=-f.ls;f.sp=f.atk=f.dash=0;
@@ -536,7 +582,7 @@ if(!f.dash){f.vx+=(mv*sp-f.vx)*.25;if(mv&&!f.atk)f.dir=mv}
 if(i.u&&f.j<d[5]){f.vy=-6.2;f.j++}
 if(i.d)f.drop=10;
 const n=i.q&&!f.cd1?0:i.e&&!f.cd2?1:-1;
-if(n>=0){f['cd'+(n+1)]=n?600:300;f.say=60;f.mi=n;f.cd=20;([0,5,9,11,14,16].includes(f.c*2+n)?es:[o]).forEach(e=>DO[f.c][n](f,e))}
+if(n>=0){f['cd'+(n+1)]=n?600:300;f.say=60;f.mi=n;f.wu=Math.round(10+d[3]*9);f.cd=f.wu+20}
 else if(!f.cd){if(i.a||i.h){f.atk=i.h?26:12;f.heavy=!!i.h;f.cd=(i.h?44:18)*(f.fast?.6:1)|0}
 else if(i.s){f.dash=12;f.vx=f.dir*6;f.vy=-3;f.cd=50}}}
 else f.vx*=.975;
@@ -567,6 +613,7 @@ const W=v=>(v-240)/10,H=v=>(190-v)/10,scn=new THREE.Scene(),cam=new THREE.Perspe
 let pg=[],stg,drift=[],fighters=[],look=new THREE.Vector3(0,5,0),dist=40;
 function stage(){const m=MAPS[map];if(stg)scn.remove(stg);stg=grp(scn,0,0);drift=[];fighters=[];
 $('#view').style.background=`linear-gradient(${m.sky})`;scn.fog=new THREE.Fog(m.fog,70,200);
+{const h=scn.children.find(o=>o.isHemisphereLight);h.color.set(0xfff0dd).lerp(new THREE.Color(m.fog),.25);h.groundColor.set(m.floor).multiplyScalar(.8)}
 pg=P.map(()=>grp(stg,0,0));
 P.forEach(([a,b,w],n)=>{const stg_=stg;stg=pg[n];const x=W(a+w/2),y=H(b),u=w/10,d=n?5:10;B(stg,m.top,u,.6,d,x,y-.3);B(stg,m.rock,u-.3,n?.7:4,d-.4,x,y-(n?.9:2.6));
 if(!n)for(let i=1;i<5;i++)B(stg,m.rock,u-i*5,2.4,d-i*1.5,x,y-3-i*2.2);stg=stg_});
@@ -593,21 +640,28 @@ for(let i=0;i<45;i++)drift.push(B(stg,m.part??[0xffc23c,0xd8ff80,0xbfd0ff][map],
 const spark=Array.from({length:40},()=>B(scn,0xffe45a,.5,.5,.5,0,-99,3));
 const orb=COL.map(c=>new THREE.MeshBasicMaterial({color:c})),ball=new THREE.SphereGeometry(.65,16,12),balls=Array.from({length:40},()=>{const m=B(scn,COL[0],1,1,1,0,-99);m.geometry=ball;return m}),bub=[0,1,2,3].map(()=>{const m=B(scn,0x66ddff,9,9,6,0,-99);m.material=new THREE.MeshBasicMaterial({color:0x66ddff,transparent:true,opacity:.3});m.geometry=ball;return m});
 let anim=[];
-function mkm(f){const old=fighters[f.p];if(old)stg.remove(old.root,old.mark);const m=model(f.c);stg.add(m.root);m.mark=B(stg,f.team?0x3eb8ff:0xffd23e,.6,.6,.6,0,0);fighters[f.p]=m}
+function mkm(f){const old=fighters[f.p];if(old)stg.remove(old.root,old.mark);const m=model(f.c);stg.add(m.root);m.mark=new THREE.Mesh(new THREE.TorusGeometry(1,.11,8,40),new THREE.MeshBasicMaterial({color:f.team?0x3eb8ff:0xffd23e}));m.mark.rotation.x=Math.PI/2;stg.add(m.mark);fighters[f.p]=m}
 function build(){fighters=[];F.forEach(mkm)}
 function draw(f,i){const m=fighters[i],r=m.root,d=D[f.c],L=f.heavy?26:12,p=f.atk?Math.sin(Math.PI*f.atk/L):0,walk=Math.abs(f.vx)>.4&&!f.vy;
 r.position.set(W(f.x)+f.dir*p*1.5,H(f.y),0);r.visible=!f.out&&!(f.inv%10>5);m.mark.visible=!f.out;
 const yaw=f.dir>0?-.6:Math.PI+.6;r.rotation.y=f.heavy&&f.atk?yaw+(1-f.atk/L)*Math.PI*2:yaw;r.rotation.z=f.stun?.5:f.hang>0?.75:0;
-m.legs.forEach((l,n)=>l.rotation.z=walk?Math.sin(t/4+n*Math.PI)*.6:f.vy?.5:0);
+const step_=1+d[3]*d[3]*4;
+m.legs.forEach((l,n)=>l.rotation.z=walk?Math.sin(t/step_+n*Math.PI)*(d[3]>=1.3?.4:.7):f.vy?.5:0);
 m.wings.forEach((w,n)=>w.rotation.x=(n?-1:1)*Math.sin(t/(f.vy?3:9))*.6);
 m.tail.rotation.y=Math.sin(t/12)*.25;m.neck.rotation.z=f.heavy?0:-p*.6;m.jaw.rotation.z=-p*.7-.05;
-m.mark.position.set(r.position.x,H(f.y)+d[1]/10+2,0);m.mark.rotation.set(.6,t/20,.78)}
+if(m.air&&!f.vy)m.sq=1;m.air=!!f.vy;m.sq=(m.sq||0)*(d[3]>=1.3?.9:.8);
+const wu=f.wu>0;
+if(!m.s0)m.s0=r.scale.x;
+const sq=m.sq*(d[3]>=1.3?.3:.18)+(wu?.18:0);r.scale.set(m.s0*(1+sq*.6),m.s0*(1-sq),m.s0*(1+sq*.6));
+if(walk)r.position.y+=Math.abs(Math.sin(t/step_))*(d[3]<=.85?.7:d[3]>=1.3?.05:.2);
+if(wu){r.rotation.z=.3;r.position.x+=Math.sin(t*2)*.12;m.neck.rotation.z=.55;m.jaw.rotation.z=-.8}
+m.mark.position.set(r.position.x,H(f.y)+.12,0);m.mark.scale.setScalar(d[1]/22*(wu?1.15+Math.sin(t/2)*.2:1))}
 
 function text(s,a,b,c,z){x.font=`bold ${z}px monospace`;x.textAlign='center';x.fillStyle='#000';x.fillText(s,a+1,b+1);x.fillStyle=c;x.fillText(s,a,b)}
 function update(){t++;if(!end)slide();
 if(net&&!host){F.forEach(f=>{f.x+=((f.tx??f.x)-f.x)*.5;f.y+=((f.ty??f.y)-f.y)*.5})}
 else{if(!end){F.forEach(f=>{if(!end)step(f)});if(!end)shots()}rins.forEach(i=>i.u=i.a=i.h=i.s=i.q=i.e=0);
-if(net&&t%2==0)send({s:F.map(f=>[f.x,f.y,f.vx,f.vy,f.dir,f.dmg,f.lives,f.atk,f.heavy?1:0,f.stun,f.inv,f.sp||0,f.mv||0,f.guard||0,f.rage||0,f.fast||0,f.cd1||0,f.cd2||0,f.say||0,f.mi||0,f.out||0,f.hang||0].map(v=>typeof v=='string'?v:Math.round(v*10)/10)),p:pj.filter(p=>!p.wait&&p.r>0).slice(0,30).map(p=>[p.x|0,p.y|0,p.r,p.c]),e:end?end.p:-1,h:hits,v:F.v||0})}
+if(net&&t%2==0)send({s:F.map(f=>[f.x,f.y,f.vx,f.vy,f.dir,f.dmg,f.lives,f.atk,f.heavy?1:0,f.stun,f.inv,f.sp||0,f.mv||0,f.guard||0,f.rage||0,f.fast||0,f.cd1||0,f.cd2||0,f.say||0,f.mi||0,f.out||0,f.hang||0,f.wu||0].map(v=>typeof v=='string'?v:Math.round(v*10)/10)),p:pj.filter(p=>!p.wait&&p.r>0).slice(0,30).map(p=>[p.x|0,p.y|0,p.r,p.c]),e:end?end.p:-1,h:hits,v:F.v||0})}
 if(net&&!host&&t%2==0)sock.emit('input',{k:[keys.KeyA?1:0,keys.KeyD?1:0,keys.KeyS?1:0,cnt.KeyW,cnt.KeyF,cnt.KeyG,cnt.KeyH,cnt.KeyR,cnt.KeyT]});
 hit={};fx=fx.filter(p=>(p.x+=p.vx,p.y+=p.vy,--p.t>0));if(shake)shake--}
 function render(){padHud();P.forEach((p,n)=>pg[n].position.x=(p[0]-MAPS[map].p[n][0])/10);F.forEach(draw);

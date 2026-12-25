@@ -70,7 +70,7 @@ body.ingame #again{position:fixed;top:62%;left:50%;transform:translateX(-50%);z-
 <button data-k="KeyT" style="--s:62px;--r:108px;--b:176px;--c:#6a3a9a">ท่า 2</button></div>
 <script>
 // ใส่ลิงก์เซิร์ฟเวอร์ Render ของคุณตรงนี้
-const SERVER_URL = 'https://dinobrawl-server.onrender.com';
+const SERVER_URL = 'https://YOUR-SERVER.onrender.com';
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
@@ -223,7 +223,7 @@ const MAPS=[
 {n:'ภูเขาไฟ',sky:'#24102a,#7a2532 45%,#ee8a32 80%',fog:0x8a3030,floor:0xd8401a,top:0x6f9a3a,rock:0x5a3a3c,p:[[90,190,300],[115,142,70],[295,142,70],[205,100,70]]},
 {n:'ป่าดึกดำบรรพ์',sky:'#4a9ad0,#a8dcd0 50%,#e8f0b0 80%',fog:0x8cc0a0,floor:0x2a7a80,top:0x4fae3a,rock:0x7a5a38,p:[[90,190,300],[70,135,90],[320,135,90]]},
 {n:'คืนอุกกาบาต',sky:'#05061a,#1c1c4a 50%,#7a3a5a 85%',fog:0x241c40,floor:0x14203a,top:0x8a86a8,rock:0x3a3450,p:[[110,190,260],[200,135,80]]}];
-let P,map=0,mode,pick=[0,3],turn=0,cpu=0,F,fx=[],end,t=0,shake=0,keys={},hit={},hits=0,seen=0;
+let P,map=0,mode,pick=[0,3,6,9],turn=0,cpu=0,F,fx=[],end,t=0,shake=0,keys={},hit={},hits=0,seen=0;
 let net=null,host=0,peer=null,match=0,rin={},last={},cnt={KeyW:0,KeyF:0,KeyG:0,KeyH:0,KeyR:0,KeyT:0};
 const show=id=>{document.body.classList&&document.body.classList.toggle('ingame',id=='game');for(const s of['home','online','lobby','game'])$('#'+s).hidden=s!=id;$('#back').hidden=id=='home';$('#pad').className=id=='game'?'on':''},note=s=>$('#note').textContent=s||'';
 // [team, human player] : 0 = bot

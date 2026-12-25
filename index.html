@@ -70,7 +70,7 @@ body.ingame #again{position:fixed;top:62%;left:50%;transform:translateX(-50%);z-
 <button data-k="KeyT" style="--s:62px;--r:108px;--b:176px;--c:#6a3a9a">ท่า 2</button></div>
 <script>
 // ใส่ลิงก์เซิร์ฟเวอร์ Render ของคุณตรงนี้
-const SERVER_URL = 'https://dinobrawl-server.onrender.com';
+const SERVER_URL = 'https://YOUR-SERVER.onrender.com';
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
@@ -459,7 +459,7 @@ DO.push(
 [(f,o)=>many(6,i=>shot(f,{x:o.x,y:o.y+30,vy:-7,c:2,r:12,dmg:13,kb:4,wait:30+i*3,life:14})),(f,o)=>{if(front(f,o,80,55)&&hurt(o,f,14,3,f.dir))o.vy=9}],
 [f=>shot(f,{vx:f.dir*3.5,vy:-5,g:.3,c:9,r:9,bounce:1,dmg:12,kb:3.8,life:150}),(f,o)=>{o.cd1=Math.max(o.cd1||0,420);o.cd2=Math.max(o.cd2||0,420);o.cd=90;f.cd1=0;ring(o.x,o.y-30,10)}],
 [f=>{f.float=240;f.vy=-9.6;f.j=0},(f,o)=>{if(front(f,o,85,60)){o.x=f.x;o.y=f.y-40;if(hurt(o,f,10,2,f.dir*.2))o.vy=-9.4}}],
-[f=>{f.aura=140},f=>many(5,i=>shot(f,{vx:f.dir*15,c:10,r:6,dmg:3,kb:2,wait:20+i,life:30}))],
+[f=>{f.aura=140;f.cd1=600},f=>many(5,i=>shot(f,{vx:f.dir*15,c:10,r:6,dmg:3,kb:2,wait:20+i,life:30}))],
 [(f,o)=>{if(front(f,o,75,50)&&hurt(o,f,5,.5,f.dir*.1)){o.roll=60;o.stun=60}},f=>shot(f,{x:f.x+f.dir*55,y:f.y-10,c:8,r:14,dmg:15,kb:4,life:600,stay:1,arm:40})],
 [(f,o)=>{ring(f.x+f.dir*40,f.y-30,7);if(front(f,o,80,55))hurt(o,f,6+o.dmg*.12,3+o.dmg*.025,f.dir)},f=>many(7,i=>shot(f,{x:f.x+f.dir*(30+i*36),y:f.y-8,vy:-2,c:4,r:14,dmg:11,kb:3.5,wait:10+i*7,life:16}))],
 [f=>shot(f,{vx:f.dir*8,c:9,r:9,back:f.dir*.25,dmg:9,kb:2.5,life:70}),f=>move(f,'stomp',50,f.dir*3,-10)],

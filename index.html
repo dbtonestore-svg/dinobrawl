@@ -70,7 +70,7 @@ body.ingame #again{position:fixed;top:62%;left:50%;transform:translateX(-50%);z-
 <button data-k="KeyT" style="--s:62px;--r:108px;--b:176px;--c:#6a3a9a">ท่า 2</button></div>
 <script>
 // ใส่ลิงก์เซิร์ฟเวอร์ Render ของคุณตรงนี้
-const SERVER_URL = 'https://dinobrawl-server.onrender.com';
+const SERVER_URL = 'https://YOUR-SERVER.onrender.com';
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
@@ -663,13 +663,72 @@ menu:[.24,[0,_,7,_,0,_,7,_,-4,_,3,_,-2,_,5,_],[12,_,15,19,_,17,15,_,8,_,12,15,_,
 0:[.14,[0,0,12,0,0,0,10,0,-4,-4,8,-4,-2,-2,10,-2],[12,_,12,15,_,12,18,17,_,15,_,12,10,_,14,_]],
 1:[.17,[5,_,12,5,_,12,5,_,3,_,10,3,_,10,7,_],[17,21,24,_,21,_,19,17,15,19,22,_,19,_,21,_]],
 2:[.155,[-3,_,-3,-3,_,-3,4,_,-7,_,-7,-7,_,-7,-5,_],[9,_,_,16,_,14,12,_,5,_,_,12,_,11,7,_]]};
-function music(){const name=F?String(map%3):'menu';if(name!==song){song=name;beat=0;next=ac.currentTime+.05}
+// เพลงประจำด่านที่ 4–30: [ความเร็ว, เสียงทำนอง, เสียงเบส, กลอง(k=กระเดื่อง s=สแนร์ h=ฉาบ), เบส, ทำนอง]
+const TRACKS=[
+// ทะเลทรายกระดูก
+[.18,'sawtooth','triangle','k..hk.s.k..hk.sh','0 . 0 . 1 . 0 . 0 . 0 . -2 . 1 .','12 13 16 . 17 16 13 12 . . 19 20 19 16 13 .'],
+// ยุคน้ำแข็ง
+[.23,'sine','sine','....h.......h...','0 . . . -4 . . . -7 . . . -5 . . .','24 . 19 . 27 . . 26 . 24 . 19 22 . . .'],
+// ใต้ทะเลลึก
+[.27,'sine','triangle','k.......h.......','-2 . . 5 . . 10 . -6 . . 1 . . 6 .','. 14 . . 17 . . 21 . 18 . . 13 . . .'],
+// ถ้ำคริสตัล
+[.19,'triangle','sine','..h...h...h...hh','1 . . . 1 . . . -3 . . . -1 . . .','25 28 32 37 . 32 28 . 21 25 28 33 . 35 . .'],
+// หนองน้ำหมอก
+[.21,'square','sawtooth','k..s..k.k..s....','-5 . . -5 -4 . . . -5 . . -5 1 . . .','7 . 8 7 . . 13 . 12 . . 8 7 . . .'],
+// วิหารเหนือเมฆ
+[.20,'triangle','triangle','k...h...k...h...','3 . 10 . 8 . 15 . 5 . 12 . 10 . 17 .','15 19 22 . 27 . 26 22 24 . 20 . 22 . . .'],
+// หุบเขาดอกไม้
+[.175,'triangle','triangle','k.h.s.h.k.h.s.hh','7 . 14 . 2 . 9 . 4 . 11 . 0 . 2 .','19 . 23 26 . 23 21 . 19 21 23 . 16 . 14 .'],
+// เมืองไฟไหม้
+[.12,'sawtooth','sawtooth','k.hsk.hsk.hskkss','0 0 0 0 1 1 0 0 0 0 0 0 4 4 3 3','12 . 12 . 13 . . . 12 . 18 . 17 . 13 .'],
+// สวนสัตว์แตก
+[.135,'square','triangle','k.s.k.s.k.s.kkss','0 . 7 . 1 . 8 . 0 . 7 . 6 . 5 .','12 16 . 12 13 17 . 13 18 . 17 . 16 13 12 .'],
+// สนามบินร้าง
+[.25,'sine','sawtooth','k.........h.....','-6 . . . . . . . -5 . . . . . . .','18 . . . 17 . . . 11 . . 13 . . . .'],
+// ห้างสรรพสินค้า
+[.165,'sine','triangle','k..h..s.k.hh..s.','5 . 9 . 2 . 5 . 7 . 11 . 0 . 4 .','21 . 24 . 17 21 . . 23 . 26 . 19 . 16 .'],
+// สวนสนุกกลางคืน
+[.15,'square','triangle','k.h.h.k.h.h.k.ss','0 . 7 7 0 . 7 7 -5 . 4 4 -5 . 4 4','12 15 19 24 23 . 19 . 17 20 23 26 24 . . .'],
+// สะพานขาด
+[.13,'sawtooth','triangle','kk.sk..skk.sk.ss','2 . 2 2 . 2 . 2 -2 . -2 -2 . -2 0 .','14 . 17 . 21 20 . 17 14 . 10 . 12 . 13 .'],
+// โรงเรียน
+[.16,'square','triangle','k...s...k.k.s...','0 . 4 . 5 . 7 . 9 . 5 . 7 . 7 .','16 16 19 . 17 17 21 . 24 . 21 19 17 16 14 .'],
+// ตลาดนัดกลางคืน (สำเนียงไทย)
+[.145,'square','triangle','k.hhs.h.k.hhs.hs','3 . 10 . 3 . 10 . 8 . 15 . 10 . 17 .','15 17 19 . 22 19 17 15 17 . 19 17 15 12 10 .'],
+// ห้องแล็บโคลนนิง
+[.125,'square','sine','k.h.k.h.k.h.k.hh','1 . 1 13 . 1 . 1 4 . 4 16 . 4 . 4','13 19 13 20 13 19 13 22 16 22 16 23 16 22 16 25'],
+// กรุงเทพน้ำท่วม
+[.22,'triangle','sine','k..h....k..h..s.','-4 . . 3 . . . . -9 . . -2 . . . .','20 . 22 . 24 . . 20 . 15 . 17 . . . .'],
+// ทุ่งรังไข่ไดโนเสาร์
+[.185,'triangle','sine','h.h...h.h.h...k.','4 . . 4 . . 11 . 2 . . 2 . . 9 .','28 . 26 . . 23 . . 26 . 23 . . 21 . .'],
+// บ่อยางมะตอย
+[.24,'sawtooth','square','k.......s.....k.','-7 . . . -6 . . . -7 . . . -1 . . .','5 . . 6 . . 5 . . . 11 . 10 . . .'],
+// น้ำตกยักษ์
+[.14,'triangle','triangle','khhhshhhkhhhshhh','2 . 9 . -3 . 4 . -5 . 2 . -3 . 4 .','26 21 18 14 21 18 14 9 19 23 26 31 25 21 18 16'],
+// ป่าเห็ดยักษ์
+[.17,'square','sine','k..h.ks...h.k.s.','6 . . 13 . 6 . . 4 . . 11 . 4 . .','18 . 20 22 . . 24 . . 22 20 . 16 . . 14'],
+// ชายหาดพระอาทิตย์ตก
+[.19,'sine','triangle','k.hsk.h.k.hsk.hh','8 . . 15 . . 8 . 1 . . 8 . . 3 .','. 24 . 27 . 24 20 . . 17 . 20 . 22 . .'],
+// หุบผาแดง
+[.155,'square','triangle','k.hhk.hhk.hhs.hh','-5 . 2 . -5 . 2 . -7 . 0 . -5 . 2 .','7 . 7 11 14 . . . 17 16 14 . 11 . 7 .'],
+// น้ำพุร้อนเดือด
+[.115,'sawtooth','square','k.h.s.hkk.h.s.hh','3 3 . 3 6 . 3 . 8 8 . 8 9 . 10 .','15 . 18 . 20 21 22 . . 22 . 18 . 15 . .'],
+// ป่าสนยักษ์ใบไม้ร่วง
+[.205,'triangle','triangle','k.....h.s.....h.','-3 . 4 . 9 . 4 . -7 . 0 . 5 . 0 .','21 . . 16 . 19 . 17 16 . . 12 . 14 . .'],
+// ทุ่งพายุสายฟ้า
+[.11,'sawtooth','sawtooth','k.khs.khk.khskss','-1 -1 11 -1 -1 11 -1 -1 -5 -5 7 -5 -3 -3 9 -3','23 . . 18 . . 14 . 19 . 21 . 23 26 . .'],
+// หน้าผารังเทอโรซอร์
+[.13,'square','sawtooth','k.h.s.h.kkh.s.hs','4 . 4 4 0 . 0 0 2 . 2 2 -1 . -1 -1','16 . 23 . 24 . 23 19 18 . 21 . 23 . . .']];
+const seq=a=>a.split(' ').map(n=>n=='.'?_:+n);
+TRACKS.forEach(([len,lw,bw,drum,b,l],i)=>SONGS[i+3]=[len,seq(b),seq(l),lw,bw,drum]);
+function music(){const name=F?String(map):'menu';if(name!==song){song=name;beat=0;next=ac.currentTime+.05}
 if(next<ac.currentTime)next=ac.currentTime+.05;
-const[len,bass,lead]=SONGS[name];
+const[len,bass,lead,lw='square',bw='triangle',drum]=SONGS[name];
 while(next<ac.currentTime+.15){const i=beat%16,b=bass[i],l=lead[i];
-if(b!==_)tone(82.4*2**(b/12),len*.9,'triangle',.9,undefined,next,musG);
-if(l!==_&&beat%64>=8)tone(164.8*2**(l/12),len*1.4,'square',.28,undefined,next,musG);
-if(F){if(i%4==0)tone(120,.1,'sine',.9,40,next,musG);else if(i%2==0)noise(.04,.25,7000,next,musG)}
+if(b!==_)tone(82.4*2**(b/12),len*.9,bw,bw=='sawtooth'||bw=='square'?.35:.9,undefined,next,musG);
+if(l!==_&&beat%64>=8)tone(164.8*2**(l/12),len*1.4,lw,{sine:.7,triangle:.65,square:.28,sawtooth:.25}[lw],undefined,next,musG);
+if(drum){const d=drum[i];if(d=='k')tone(120,.1,'sine',.9,40,next,musG);else if(d=='s')noise(.1,.4,2500,next,musG);else if(d=='h')noise(.04,.25,7000,next,musG)}
+else if(F){if(i%4==0)tone(120,.1,'sine',.9,40,next,musG);else if(i%2==0)noise(.04,.25,7000,next,musG)}
 next+=len;beat++}}
 // ฟังเหตุการณ์จากสถานะเกม ใช้ได้ทั้งเจ้าของห้องและผู้เข้าร่วม
 function watch(){if(!F){prev=[];ended=false;lastKills=0;return}

@@ -65,7 +65,7 @@ body.ingame #again{position:fixed;top:62%;left:50%;transform:translateX(-50%);z-
 #maps button{border-radius:12px;min-width:150px;height:64px;border:2px solid #ffffff55}
 </style>
 </head><body>
-<div id="home"><h1>DinoBrawl</h1><p>ศึกไดโนเสาร์เมื่อ 65 ล้านปีก่อน ผลักคู่ต่อสู้ให้ตกขอบ</p><div id="parade"></div>
+<div id="home"><h1>DinoBrawl</h1><p>กาลเวลาแตกสลาย สัตว์ดึกดำบรรพ์ทุกยุคมาปะทะกัน</p><div id="parade"></div>
 <div id="modes"><button data-m="bot">สู้กับบอท<small>ฝึกมือคนเดียว</small></button><button data-m="two">2 คน เครื่องเดียว<small>ใช้คีย์บอร์ดร่วมกัน</small></button><button data-m="surv">Survival<small>สู้ต่อเนื่อง ล้มให้ได้มากที่สุด</small></button><button data-m="team">2v2<small>สู้เป็นทีม กับคนหรือบอท</small></button><button data-m="train">Training<small>ซ้อมท่าและคอมโบ</small></button><button data-m="watch">บอท vs บอท<small>นั่งดูบอทสู้กัน</small></button><button data-m="net">ออนไลน์<small>ชวนเพื่อนด้วยรหัสห้อง</small></button></div>
 <details><summary>วิธีเล่น</summary>ผู้เล่น 1: A D เดิน, W กระโดด, S ลง, F ต่อย, G หนัก, H พุ่ง, R T ท่าพิเศษ<br>ผู้เล่น 2: ลูกศร, K, L, ; และ O P<br>มือถือ: ใช้ปุ่มบนจอ ถือแนวนอน</details></div>
 <div id="online" class="col" hidden><h1>ออนไลน์</h1><button id="make">สร้างห้อง</button><input id="code" inputmode="numeric" maxlength="4" placeholder="รหัส 4 ตัว" aria-label="รหัสห้อง"><button id="join">เข้าห้อง</button></div>
@@ -254,6 +254,8 @@ B(h,0xb0141c,up.scale.x,.12,up.scale.z*.9,up.position.x,y-.03);B(j,0xb0141c,low.
 for(const s of[1,-1])for(let i=0;i<N;i++){const l=i?big*.75:big,d=i*(up.scale.x+.3)/N;tooth(h,end-.12-d,y-l/2,s*(z+.03),l,1);
 if(i<N-1)tooth(j,je-.3-d,jy+l*.35,s*(jz+.03),l*.7)}}
 return m};
+// ดวงตากระพริบ: จำชิ้นตาขาวเหลืองและตาดำไว้
+const model7=model;model=n=>{const m=model7(n);m.eyes=[];m.root.traverse(o=>{if(o.isMesh&&[0xffd21f,0x111111].includes(o.material.color.getHex())&&Math.abs(Math.abs(o.position.z)-.82)<.01){o.userData.sy=o.scale.y;m.eyes.push(o)}});return m};
 const INFO=`K|12|8 ตัน|แรงกัดสูงมากที่สุดกลุ่มหนึ่งของสัตว์บก
 K|9|8 ตัน|มีเขาสามเขาและแผงคอกระดูก
 J|9|5 ตัน|แผ่นกระดูกบนหลังและหนามปลายหาง
@@ -304,7 +306,8 @@ J|ปีก 1.4|2 กก.|สัตว์บินได้ หัวโตแ�
 J|3|100 กก.|รูปร่างคล้ายโลมา ตาโต
 K|10|12 ตัน|สัตว์ทะเลคอสั้น หัวใหญ่
 K|11|5 ตัน|ญาติอัลลิเกเตอร์ยักษ์`.split('\n'),ERA={P:'เพอร์เมียน',J:'จูราสสิก',K:'ครีเทเชียส'};
-const info=i=>{const[e,l,w,f]=INFO[i].split('|');return`<div class="info"><span>ยุค${ERA[e]}</span><span>${l.startsWith('ปีก')?l:'ยาว '+l} ม.</span><span>หนัก ~${w}</span><p>${f}</p></div>`};
+const ORIGIN='อเมริกาเหนือ,68–66;อเมริกาเหนือ,68–66;อเมริกาเหนือ,155–145;มองโกเลีย,75–71;แอฟริกาเหนือ,99–93;อเมริกาเหนือ,68–66;ยุโรป (เยอรมนี),150–148;อเมริกาเหนือ,154–150;อเมริกาเหนือและโปรตุเกส,155–145;อาร์เจนตินา,72–69;อเมริกาเหนือ,196–183;มองโกเลีย,70;อเมริกาเหนือ,68–66;อเมริกาเหนือ,76–73;ยุโรป (เยอรมนี ฝรั่งเศส),151–145;ทะเลแถบยุโรปและอเมริกาเหนือ,82–66;มองโกเลีย,75–71;อเมริกาเหนือ,68–66;อเมริกาเหนือและยุโรป,295–272;แอฟริกาและอเมริกาใต้,133–112;อาร์เจนตินา,99–95;ยุโรป (เบลเยียม อังกฤษ),126–122;อเมริกาเหนือ,76–75;มองโกเลีย,72–68;อาร์เจนตินา,129–122;แทนซาเนีย,155–150;อเมริกาเหนือ,77–75;ยุโรป (อังกฤษ),201–175;จีน,125–120;จีน,125;ยุโรป (อังกฤษ สเปน),130–125;แอฟริกาเหนือ,100–94;อเมริกาเหนือ,155–145;อเมริกาเหนือ,115–108;อเมริกาเหนือ (ยูทาห์),135–130;อาร์เจนตินา,95–94;อเมริกาเหนือ,154–150;อเมริกาเหนือ,100–95;มองโกเลีย,75–71;อเมริกาเหนือ,68–66;อเมริกาเหนือ (มอนแทนา),77;ไนเจอร์,125–112;มองโกเลีย,70;อเมริกาเหนือ,77–75;มาดากัสการ์,70–66;เยอรมนี,150;ยุโรป (อังกฤษ),200–190;ทะเลแถบยุโรป,200–190;ออสเตรเลียและโคลอมเบีย,125–100;อเมริกาเหนือ,82–73'.split(';');
+const info=i=>{const[e,l,w,f]=INFO[i].split('|'),[from,mya]=ORIGIN[i].split(',');return`<div class="info"><span>ถิ่นกำเนิด: ${from}</span><span>ราว ${mya} ล้านปีก่อน</span><span>ยุค${ERA[e]}</span><span>${l.startsWith('ปีก')?l:'ยาว '+l} ม.</span><span>หนัก ~${w}</span><p>${f}</p></div>`};
 const $=q=>document.querySelector(q),img=[],C=$('#hud'),x=C.getContext('2d');x.scale(2,2);
 const R=new THREE.WebGLRenderer({canvas:$('#gl'),alpha:true,antialias:true,preserveDrawingBuffer:true});
 function lights(s){s.add(new THREE.HemisphereLight(0xfff0dd,0x553344,.85));const l=new THREE.DirectionalLight(0xffd2a0,.7);l.position.set(3,8,10);s.add(l);return l}
@@ -512,7 +515,7 @@ function onInput({slot:n,c,k}){if(okc(c)){pick[n]=c;send({cs:pick});if(!F)lobby(
 if(Array.isArray(k)){const[l,r,dn,...v]=k,i=rins[n];i.l=l;i.r=r;i.d=dn;['u','a','h','s','q','e'].forEach((key,j)=>{if(v[j]>(last[n][key]??v[j]))i[key]=1;last[n][key]=v[j]})}}
 function onData(d){if([1,4,5].includes(d.md))lay=d.md;if(d.m>=0&&d.m<MAPS.length)map=d.m;
 if(d.g>0&&Array.isArray(d.s)){if(d.g!==match){match=d.g;roster=d.ro;start(d.gc)}
-d.s.forEach((v,i)=>{const f=F[i];if(!f)return;[f.tx,f.ty,f.vx,f.vy,f.dir,f.dmg,f.lives,f.atk,f.heavy,f.stun,f.inv,f.sp,f.mv,f.guard,f.rage,f.fast,f.cd1,f.cd2,f.say,f.mi,f.out,f.hang,f.wu,f.rock,f.bone,f.shield]=v});end=F[d.e]||null;item=d.it?{x:d.it[0],y:d.it[1],k:d.it[2]}:null;itemMsg=d.im;babies=d.bb||[];meteors=d.mt||[];
+d.s.forEach((v,i)=>{const f=F[i];if(!f)return;[f.tx,f.ty,f.vx,f.vy,f.dir,f.dmg,f.lives,f.atk,f.heavy,f.stun,f.inv,f.sp,f.mv,f.guard,f.rage,f.fast,f.cd1,f.cd2,f.say,f.mi,f.out,f.hang,f.wu,f.rock,f.bone,f.shield,f.sd,f.sk,f.sh]=v});end=F[d.e]||null;item=d.it?{x:d.it[0],y:d.it[1],k:d.it[2]}:null;itemMsg=d.im;babies=d.bb||[];meteors=d.mt||[];
 if(d.v>=0)F.v=d.v;
 if(d.lh)lastHit=d.lh;if(d.h>seen){shake=8;spark2(F[lastHit[0]]||F[0],lastHit[1])}seen=d.h;pj=(Array.isArray(d.p)?d.p:[]).map(([x,y,r,c,k,a])=>({x,y,r,c,k,a,wait:0}))}
 else{if(F){F=null;match=0}if(Array.isArray(d.cs))d.cs.forEach((c,i)=>{if(i!=net.slot&&okc(c))pick[i]=c});lobby()}}
@@ -531,7 +534,7 @@ const rc=()=>Math.random()*D.length|0;
 function mk(i,cs){let[team,hu]=LAY[lay][i];if(net&&hu&&!roster[hu-1])hu=0;if(pick[i]===undefined)pick[i]=rc();
 const c=cs&&D[cs[i]]?cs[i]:net&&!hu?rc():pick[i]??rc(),x=240+([170,310,130,350][i]-240)*(wide()?WIDE:1);
 return{c,p:i,team,h:hu,x,y:120,vx:0,vy:0,dir:team?-1:1,dmg:0,lives:mode=='surv'?(team?1:life):3,j:0,cd:0,stun:0,atk:0,inv:90,dash:0,drop:0}}
-function start(cs){P=arena().map((a,i)=>[...a,i?6:80]);F=LAY[lay].map((v,i)=>mk(i,cs));fx=[];pj=[];end=null;hit={};rin={};hits=seen=kills=0;item=itemMsg=null;itemWait=600;babies=[];meteors=[];stage();show('game');note();build();combo=comboDmg=0;$('#reset').hidden=mode!='train';if(mode=='watch')$('#pad').className=''}
+function start(cs){P=arena().map((a,i)=>[...a,i?6:80]);F=LAY[lay].map((v,i)=>mk(i,cs));fx=[];pj=[];end=null;hit={};rin={};hits=seen=kills=0;intro=mode=='train'?0:180;item=itemMsg=null;itemWait=600;babies=[];meteors=[];stage();show('game');note();build();combo=comboDmg=0;$('#reset').hidden=mode!='train';if(mode=='watch')$('#pad').className=''}
 $('#reset').onclick=e=>{e.target.blur();start()};
 function ko(f){if(mode=='surv'&&f.team){kills++;Object.assign(f,{c:rc(),lives:1,x:240,y:30,vx:0,vy:0,dmg:0,stun:0,rock:0,bone:0,shield:0,sp:0,inv:120,bleed:0,rage:0,fast:0,guard:0,conf:0,slow:0,armor:0,float:0,regen:0,aura:0,roll:0});F[0].dmg=Math.max(0,F[0].dmg-30);mkm(f);return}
 f.out=1;f.x=-999;f.sp=0;if(F.every(g=>g.team!=f.team||g.out)){end=F.find(g=>g.team!=f.team);if(mode=='surv'&&kills>best){best=kills;try{localStorage.setItem('db-best',best)}catch(e){}}}}
@@ -555,7 +558,7 @@ const M=[['KeyA','KeyD','KeyW','KeyS','KeyF','KeyG','KeyH','KeyR','KeyT'],['Arro
 const SK=[['คำรามสะเทือน','ขย้ำยักษ์'],['พุ่งขวิด','โล่แผงคอสะท้อน'],['ยิงแผ่นหลัง','หางหนามรอบตัว'],['กระโจนตะปบ','สปีดนักล่า'],['คลื่นยักษ์','ฉกเหวี่ยง'],['กลิ้งเกราะ','ตุ้มทุบพื้น'],['พายุปีก','โฉบดิ่ง'],['ฟาดคอยาว','กินใบไม้ฟื้นพลัง'],['กัดเลือดไหล','โหมดคลั่ง'],['พ่นไฟ','เรียกอุกกาบาต']];
 const SKEN="Quake Roar|Giant Chomp;Horn Charge|Frill Shield;Plate Shot|Tail Spikes;Pounce|Hunter Speed;Giant Wave|Snap Throw;Armor Roll|Club Slam;Wing Storm|Dive Swoop;Neck Whip|Leaf Heal;Bleeding Bite|Frenzy;Fire Breath|Meteor Call;Venom Spit|Poison Pool;Scythe Claws|Scythe Whirl;Skull Ram|Rising Headbutt;Crest Sonar|Healing Song;Tiny Swarm|Back Warp;Geyser|Slam Bite;Egg Bounce|Tempo Steal;Sky Glide|Sky Toss;Hot Sail|Solar Beam;Death Roll|Jaw Trap;Execution Fang|Earth Split;Thumb Boomerang|Leap Stomp;Eight-Way Spikes|Unshaken Armor;Dust Dash|Back Kick;Twin Spine Bolts|Magnet Field;Spike Mines|Spike Pillars;Bubble Cage|Lullaby;Twin Tides|Neck Snatch;Rising Slash|Feather Rain;Frost Breath|Blizzard;Fishing Spear|Dive Uppercut;Saw Teeth|Drain Bite;Nose Horn Upper|Grudge Burst;Rapid Kicks|Position Swap;Backstab Slash|Pack Call;Titan Stomp|Mountain Wall;Thunder Tail|Ground Sweep;Orbit Spikes|Shoulder Bash;Tunnel Dig|Sandstorm;Frill Sweep|Flying Horns;Baby Hunters|Mother's Hug;Sail Flash|Heat Wave;Double Slap|Overhead Hook;Foresight|Ambush Read;Cooldown Bite|Sealing Roar;Return Feathers|Wing Lift;Rock Bombs|Head Stomp Dive;Twin Bubbles|Whirlpool;Big Gulp|Jaw Lock;Mud Wave|Lurking Snap".split(';').map(a=>a.split('|'));
 const COL=[0xfff0a0,0x8fd05a,0x3aa8ff,0xd8f4ff,0xff6a1a,0xc8a070,0x66ff88,0xd01030];
-let useItems=1,item=null,itemWait=600,itemMsg=null;
+let intro=0,useItems=1,item=null,itemWait=600,itemMsg=null;
 // ไอเทม: m p f อาหาร, a อำพัน, r หินลาวา, e ไข่, b กระดูกยักษ์, s เกราะฟอสซิล, t เศษอุกกาบาต
 const INAME={m:'เนื้อ',p:'พืช',f:'ปลา',a:'อำพัน',r:'หินลาวา',e:'ไข่ปริศนา',b:'กระดูกยักษ์',s:'เกราะฟอสซิล',t:'เศษอุกกาบาต'};
 let babies=[],meteors=[];
@@ -613,9 +616,10 @@ if(h=='C')for(let n=-1;n<2;n++)add({x:x+n*7-4,y:y-6,vx:.7,vy:.8,t:15,s:.8})
 if(h=='B')for(const d of[1,-1])add({x:x+d*6,vx:d*1.1,vy:-.5,a:d>0?0:3.14,t:22})
 for(let n=0;n<14;n++)fx.push({x,y,vx:Math.random()*8-4,vy:Math.random()*8-5,t:20,c:7})}
 let pj=[],CUR=null;const SKSHAPE='wtsbssccncdrqvcatxfrfdccxxwhtqgteqvvfltttrsdsbrxzqxsownccviisnttsxxqcvrbcrsxrqcsexlfxcqxtwvvrxoqqtnt';
+function credit(f,o,d){if(!f||f===o||f.team==o.team)return;f.sd=(f.sd||0)+Math.round(d);f.sh=(f.sh||0)+1;o.lb=f.p}
 function hurt(o,f,dmg,base,dir){if(o.inv||o.out||end)return 0;if(o.shield){o.shield=0;o.inv=30;shake=4;return 0}if(f&&!f.h)dmg*=[.7,1,1.15][lv]*(1+kills*.04);
 if(o.guard&&f){o.guard=0;o.inv=30;hurt(f,null,14,5,-dir);return 0}
-if(f){dmg*=D[f.c][6];base*=D[f.c][6]}if(f&&f.rage)dmg*=1.6,base*=1.2;o.dmg+=Math.round(dmg);if(mode=='train'&&!o.h){if(!o.stun)combo=comboDmg=0;combo++;comboDmg+=Math.round(dmg)}
+if(f){dmg*=D[f.c][6];base*=D[f.c][6]}if(f&&f.rage)dmg*=1.6,base*=1.2;o.dmg+=Math.round(dmg);credit(f,o,dmg);if(mode=='train'&&!o.h){if(!o.stun)combo=comboDmg=0;combo++;comboDmg+=Math.round(dmg)}
 const armor=(o.mv=='roll'&&o.sp)||o.armor>0,ko200=o.dmg>=200&&base>0,kb=ko200?22:Math.min(22,(base+o.dmg*base*.014)*.85/D[o.c][3])*(armor?.3:1);
 o.hang=0;o.j=Math.min(o.j,1);if(base>=3)o.inv=18;o.vx=(ko200?Math.sign(dir)||1:dir)*kb;o.vy=-kb*.65-1;o.stun=Math.min(50,6+kb*3|0);o.atk=0;if(!armor)o.sp=0;shake=base>3?10:4;hits++;
 lastHit=[o.p,hitType(f),o.dmg>=100&&kb>=11?'boom':CUR==-2?'rock':elemOf(CUR??(f&&f.k)),o.dmg>=100?'hi':dmg>=10?'mid':'lo'];impact(o.x,o.y-20,lastHit[1],lastHit[3]);return 1}
@@ -742,14 +746,14 @@ if(!s||f.y<b+8||f.y>b+d[1]*.95||(s<0?i.l:i.r))continue;
 f.hang=180;f.ln=n;f.ls=s;f.gc=(f.gc||0)+1;f.j=Math.min(f.j,1);f.vx=f.vy=0;break}
 if(!f.h&&!f.stun){const[a,b,w]=P[0],l=a+8,r=a+w-8;if(py<=b&&px>=l&&px<=r&&(f.x<l||f.x>r)){f.x=f.x<l?l:r;f.vx=0}}
 if(f.float>0&&!f.stun&&f.y<-100){f.y=-100;f.vy=Math.max(f.vy,0)}
-if(f.x<(wide()?-170:-90)||f.x>(wide()?650:570)||f.y>350||f.y<-140){shake=15;if(mode!='train')f.lives--;if(!f.lives){ko(f);return}Object.assign(f,{x:240,y:50,vx:0,vy:0,dmg:0,stun:0,rock:0,bone:0,shield:0,atk:0,j:0,inv:120,hang:0,gc:0,regrab:0,sp:0,bleed:0,rage:0,fast:0,guard:0,conf:0,slow:0,armor:0,float:0,regen:0,aura:0,roll:0})}}
+if(f.x<(wide()?-170:-90)||f.x>(wide()?650:570)||f.y>350||f.y<-140){shake=15;if(mode!='train'){f.lives--;const a=F[f.lb];if(a)a.sk=(a.sk||0)+1;f.lb=undefined}if(!f.lives){ko(f);return}Object.assign(f,{x:240,y:50,vx:0,vy:0,dmg:0,stun:0,rock:0,bone:0,shield:0,atk:0,j:0,inv:120,hang:0,gc:0,regrab:0,sp:0,bleed:0,rage:0,fast:0,guard:0,conf:0,slow:0,armor:0,float:0,regen:0,aura:0,roll:0})}}
 function shots(){pj=pj.filter(p=>{if(p.wait){p.wait--;return true}if(p.fn){CUR=p.k;p.fn(p,F[p.own],foes(F[p.own]));CUR=null}p.vy+=p.g;if(p.back)p.vx-=p.back;if(p.grow)p.r+=p.grow;if(p.arm)p.arm--;
 if(p.home){const q=foes(F[p.own])[0];if(q){p.vx=(p.vx+Math.sign(q.x-p.x)*p.home)*.96;p.vy=(p.vy+Math.sign(q.y-25-p.y)*p.home)*.96}}
 if(!p.stay){p.x+=p.vx;p.y+=p.vy}
 if(p.bounce&&p.y>182&&p.x>P[0][0]&&p.x<P[0][0]+P[0][2]){p.y=182;p.vy=-Math.abs(p.vy)*.8}
 const o=foes(F[p.own]).find(o=>Math.abs(o.x-p.x)<p.r+18&&Math.abs(o.y-25-p.y)<p.r+25);
 if(o){if(p.push&&o.dmg<200){o.vx+=Math.sign(p.vx)*1.8;o.dmg+=p.dmg;return false}if(!o.inv&&!p.arm){const s=Math.sign(p.vx)||Math.sign(o.x-p.x)||1;
-const fin=o.dmg>=200&&p.dmg>0;if(!p.kb&&!fin){o.dmg+=p.dmg;o.inv=20;lastHit=[o.p,null,elemOf(p.k)]}else{CUR=p.item?-2:p.k;hurt(o,F[p.own],p.dmg,p.kb||1,s);CUR=null}
+const fin=o.dmg>=200&&p.dmg>0;if(!p.kb&&!fin){o.dmg+=p.dmg;credit(F[p.own],o,p.dmg);o.inv=20;lastHit=[o.p,null,elemOf(p.k)]}else{CUR=p.item?-2:p.k;hurt(o,F[p.own],p.dmg,p.kb||1,s);CUR=null}
 if(p.conf)o.conf=p.conf;if(p.slow)o.slow=p.slow;if(p.bleed)o.bleed=p.bleed;if(p.freeze&&o.dmg<200){o.stun=p.freeze;o.vx=0;o.vy=-1}return false}}
 return --p.life>0})}
 const W=v=>(v-240)/10,H=v=>(190-v)/10,scn=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,16/9,.1,500);sun=lights(scn);
@@ -881,7 +885,7 @@ if(f.dmg<=100){m.lost=0;const k=foe?diet(foe.c):m.kind;if(k&&(!m.food||m.kind!=k
 else if(m.food&&!m.lost){m.lost=1;m.root.updateMatrixWorld(true);stg.attach(m.food);loose.push({g:m.food,vx:-f.dir*.12+f.vx*.01,vy:.3,t:90});m.food=null}}
 function fade(){loose=loose.filter(l=>{l.vy-=.012;l.g.position.x+=l.vx;l.g.position.y+=l.vy;l.g.rotation.z+=.15;l.g.children.forEach(o=>o.material.opacity=Math.min(1,l.t/50));if(--l.t>0)return true;drop(l.g);return false})}
 function build(){loose.forEach(l=>drop(l.g));loose=[];F.forEach(mkm)}
-function draw(f,i){const m=fighters[i],r=m.root,d=D[f.c],L=f.heavy?26:12,p=f.atk?Math.sin(Math.PI*f.atk/L):0,walk=Math.abs(f.vx)>.4&&!f.vy;
+function draw(f,i){const m=fighters[i],r=m.root,d=D[f.c],bk=(t+i*67+f.c*29)%(150+i*23),shut=bk<9||(f.c%3==0&&bk>17&&bk<24);m.eyes.forEach(e=>e.scale.y=e.userData.sy*(shut?.08:1));const L=f.heavy?26:12,p=f.atk?Math.sin(Math.PI*f.atk/L):0,walk=Math.abs(f.vx)>.4&&!f.vy;
 r.position.set(W(f.x)+f.dir*p*1.5,H(f.y),0);r.visible=!f.out&&!(f.inv%10>5);m.mark.visible=!f.out;
 const yaw=f.dir>0?-.6:Math.PI+.6;r.rotation.y=f.heavy&&f.atk?yaw+(1-f.atk/L)*Math.PI*2:yaw;r.rotation.z=f.stun?.5:f.hang>0?.75:0;
 const step_=1+d[3]*d[3]*4;
@@ -897,11 +901,17 @@ if(wu){r.rotation.z=.3;r.position.x+=Math.sin(t*2)*.12;m.neck.rotation.z=.55;m.j
 m.mark.position.set(r.position.x,H(f.y)+.12,0);m.mark.scale.setScalar(d[1]/22*(wu?1.15+Math.sin(t/2)*.2:1))}
 
 function skill(f,n,tail,a,b,c,z){const th=SK[f.c][n],en=' '+SKEN[f.c][n]+tail,s=Math.max(6,z*.7|0),w=(v,z)=>{x.font=`bold ${z}px Anuphan,system-ui,sans-serif`;return x.measureText(v).width},A=w(th,z),B=w(en,s),l=a-(A+B)/2;text(th,l+A/2,b,c,z);text(en,l+A+B/2,b,c,s)}
+function summary(four){const score=f=>(f.sd||0)+(f.sk||0)*100+f.lives*50,best=F.reduce((a,b)=>score(b)>score(a)?b:a);
+x.fillStyle='#000d';x.fillRect(40,56,400,four?110:78);
+text(four?(end.team?'ทีมฟ้า':'ทีมเหลือง')+' ชนะ!':D[end.c][0]+' ชนะ!',240,74,'#ffd23e',16);
+const cols=[120,230,278,326,372,416],row=(v,y,c)=>v.forEach((s,i)=>text(String(s),cols[i],y,c,9));
+row(['ผู้เล่น','ดาเมจ','โดน','KO','ชีวิต','คะแนน'],90,'#aaa');
+[...F].sort((a,b)=>(b.team==end.team)-(a.team==end.team)||score(b)-score(a)).forEach((f,i)=>row([(f===best?'★ ':'')+D[f.c][0]+(f.h?(net&&f.h==net.slot+1?' (คุณ)':' (ผู้เล่น)'):' (บอท)'),f.sd||0,f.sh||0,f.sk||0,f.lives,score(f)],106+i*16,f.team?'#3eb8ff':'#ffd23e'))}
 function text(s,a,b,c,z){x.font=`bold ${z}px Anuphan,system-ui,sans-serif`;x.textAlign='center';x.fillStyle='#000';x.fillText(s,a+1,b+1);x.fillStyle=c;x.fillText(s,a,b)}
-function update(){t++;if(!end)slide();
+function update(){t++;if(intro>0)intro--;if(!end)slide();
 if(net&&!host){F.forEach(f=>{f.x+=((f.tx??f.x)-f.x)*.5;f.y+=((f.ty??f.y)-f.y)*.5})}
-else{if(!end){F.forEach(f=>{if(!end)step(f)});if(!end)shots();if(!end)items()}rins.forEach(i=>i.u=i.a=i.h=i.s=i.q=i.e=0);
-if(net&&t%2==0)send({s:F.map(f=>[f.x,f.y,f.vx,f.vy,f.dir,f.dmg,f.lives,f.atk,f.heavy?1:0,f.stun,f.inv,f.sp||0,f.mv||0,f.guard||0,f.rage||0,f.fast||0,f.cd1||0,f.cd2||0,f.say||0,f.mi||0,f.out||0,f.hang||0,f.wu||0,f.rock||0,f.bone||0,f.shield||0].map(v=>typeof v=='string'?v:Math.round(v*10)/10)),p:pj.filter(p=>!p.wait&&p.r>0).slice(0,30).map(p=>[p.x|0,p.y|0,p.r,p.c,p.k,+ang(p).toFixed(2)]),it:item?[item.x|0,item.y|0,item.k]:0,im:itemMsg,bb:babies,mt:meteors,e:end?end.p:-1,h:hits,lh:lastHit,v:F.v||0})}
+else{if(intro){}else if(!end){F.forEach(f=>{if(!end)step(f)});if(!end)shots();if(!end)items()}rins.forEach(i=>i.u=i.a=i.h=i.s=i.q=i.e=0);
+if(net&&t%2==0)send({s:F.map(f=>[f.x,f.y,f.vx,f.vy,f.dir,f.dmg,f.lives,f.atk,f.heavy?1:0,f.stun,f.inv,f.sp||0,f.mv||0,f.guard||0,f.rage||0,f.fast||0,f.cd1||0,f.cd2||0,f.say||0,f.mi||0,f.out||0,f.hang||0,f.wu||0,f.rock||0,f.bone||0,f.shield||0,f.sd||0,f.sk||0,f.sh||0].map(v=>typeof v=='string'?v:Math.round(v*10)/10)),p:pj.filter(p=>!p.wait&&p.r>0).slice(0,30).map(p=>[p.x|0,p.y|0,p.r,p.c,p.k,+ang(p).toFixed(2)]),it:item?[item.x|0,item.y|0,item.k]:0,im:itemMsg,bb:babies,mt:meteors,e:end?end.p:-1,h:hits,lh:lastHit,v:F.v||0})}
 if(net&&!host&&t%2==0)sock.emit('input',{k:[keys.KeyA?1:0,keys.KeyD?1:0,keys.KeyS?1:0,cnt.KeyW,cnt.KeyF,cnt.KeyG,cnt.KeyH,cnt.KeyR,cnt.KeyT]});
 hit={};fx=fx.filter(p=>(p.x+=p.vx,p.y+=p.vy,--p.t>0));if(shake)shake--}
 function render(){padHud();P.forEach((p,n)=>pg[n].position.x=(p[0]-arena()[n][0])/10);F.forEach(draw);F.forEach(hold);fade();drawItem();
@@ -928,7 +938,9 @@ if(itemMsg)text(itemMsg[0],240,250,'#ffd23e',12);
 if(mode=='surv')text('ล้มแล้ว '+kills+' ตัว',240,20,'#fff',14);
 if(mode=='train')text('คอมโบ '+combo+' ครั้ง '+comboDmg+'%',240,20,'#ffd23e',12);
 if(net)text('ห้อง '+net.code,240,262,'#fff',10);
-if(end){x.fillStyle='#000a';x.fillRect(0,95,480,70);text(mode=='surv'?'จบเกม! ล้มได้ '+kills+' ตัว':four?(end.team?'ทีมฟ้า':'ทีมเหลือง')+' ชนะ!':D[end.c][0]+' ชนะ!',240,138,'#ffd23e',24)}
+if(intro>0&&!end){x.fillStyle='#000a';x.fillRect(0,88,480,92);const n=2-Math.floor((intro-1)/60);
+text(3-n,240,130,'#ffd23e',40);text(['ฝั่งตรงข้ามมีอาหารของเราอยู่ในปาก!','จัดการมันซะ!','เริ่มการปะทะ!'][n],240,165,['#fff','#ff7a10','#ff4b3a'][n],18)}
+if(end&&mode!='surv'){summary(four)}else if(end){x.fillStyle='#000a';x.fillRect(0,95,480,70);text(mode=='surv'?'จบเกม! ล้มได้ '+kills+' ตัว':four?(end.team?'ทีมฟ้า':'ทีมเหลือง')+' ชนะ!':D[end.c][0]+' ชนะ!',240,138,'#ffd23e',24)}
 $('#again').hidden=!end||(!!net&&!host);$('#repick').hidden=!end||!net||!host}
 let prev=performance.now(),acc=0;
 function loop(n){if(F){acc+=Math.min(n-prev,100);while(acc>=16.66){update();acc-=16.66}render()}prev=n;requestAnimationFrame(loop)}
@@ -1081,7 +1093,14 @@ if(drum){const d=drum[i];if(d=='k')tone(120,.1,'sine',.9,40,next,musG);else if(d
 else if(F){if(i%4==0)tone(120,.1,'sine',.9,40,next,musG);else if(i%2==0)noise(.04,.25,7000,next,musG)}
 next+=len;beat++}}
 // ฟังเหตุการณ์จากสถานะเกม ใช้ได้ทั้งเจ้าของห้องและผู้เข้าร่วม
-function watch(){if(!F){prev=[];ended=false;lastKills=0;return}
+let gotMsg='',gotT=0;
+function pickupSfx(){const m=itemMsg;if(!m){gotT=0;return}
+if(m[0]!==gotMsg||m[1]>gotT){const at=ac.currentTime;
+if(m[0].includes('ฟื้น'))[0,.11,.22].forEach(d=>noise(.07,.6,1800,at+d));
+else if(m[0].includes('อุกกาบาต'))[0,.18,.36].forEach(d=>tone(880,.12,'square',.25,440,at+d));
+else[0,7,12,19].forEach((n,i)=>tone(523*2**(n/12),.16,'triangle',.4,undefined,at+i*.06))}
+gotMsg=m[0];gotT=m[1]}
+function watch(){pickupSfx();if(!F){prev=[];ended=false;lastKills=0;return}
 F.forEach((f,i)=>{const p=prev[i];if(p){
 if(f.vy<-4.5&&p.vy>=-4.5&&!f.stun){if(!play('jump_'+diet(f.c),.8,pitch(f)))SFX.jump()}
 if(f.atk>p.atk+3){if(!play('atk_'+diet(f.c),f.heavy?1:.7,pitch(f)*(f.heavy?.85:1.1)))(f.heavy?SFX.heavy:SFX.atk)()}
